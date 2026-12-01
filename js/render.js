@@ -6,16 +6,17 @@ function esc(str) {
   }[c]));
 }
 
-function renderSidebar(activeNiveau, activeClasse) {
+function renderSidebar(activeNiveau, activeClasse, view) {
   const nav = document.getElementById('sideNav');
   if (!nav) return;
-  const activeView = activeNiveau == null ? 'dashboard' : 'classe';
+  const activeView = view || (activeNiveau == null ? 'dashboard' : 'classe');
 
   let i = 0;
   const step = () => ` style="--i:${i++}"`;
 
   let html = `<div class="nav-section"${step()}>Vue d\u2019ensemble</div>`;
   html += `<button${step()} class="nav-item ${activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard"><span class="nav-icon">📊</span>Tableau de bord</button>`;
+  html += `<button${step()} class="nav-item ${activeView === 'corbeille' ? 'active' : ''}" data-view="corbeille"><span class="nav-icon">🗑️</span>Corbeille</button>`;
   html += `<div class="nav-divider"${step()}></div>`;
   html += `<div class="nav-section"${step()}>Niveaux</div>`;
 
@@ -40,11 +41,13 @@ const RAIL_MONOS = {
   'Bac': 'BAC'
 };
 
-function renderIconRail(activeNiveau) {
+function renderIconRail(activeNiveau, activeView) {
   const holder = document.getElementById('railLevels');
   if (!holder) return;
-  const dashBtn = document.querySelector('.icon-rail [data-rail-view]');
-  if (dashBtn) dashBtn.classList.toggle('active', activeNiveau == null);
+  const dashBtn = document.querySelector('.icon-rail [data-rail-view="dashboard"]');
+  if (dashBtn) dashBtn.classList.toggle('active', activeView === 'dashboard');
+  const trashBtn = document.querySelector('.icon-rail [data-rail-view="corbeille"]');
+  if (trashBtn) trashBtn.classList.toggle('active', activeView === 'corbeille');
   holder.innerHTML = STRUCTURE.map((group) => {
     const active = activeNiveau === group.niveau;
     return `<button type="button" class="rail-item rail-mono${active ? ' active' : ''}" data-rail-niveau="${esc(group.niveau)}" aria-label="${esc(group.niveau)}">${RAIL_MONOS[group.niveau] || '•'}<span class="rail-more">›</span></button>`;
@@ -286,7 +289,7 @@ function renderStudentRow(student) {
   cells += `<td class="col-note"><span class="editable-cell" data-field="note" title="${esc(student.note || 'Double-cliquez pour ajouter une note')}">${esc(student.note || '')}</span></td>`;
   cells += `<td class="col-payes"><span class="payes-count ${payesClass}">${student.computed.moisPayes}/10</span></td>`;
   cells += `<td class="col-retard${student.computed.hasRetard ? ' has-retard' : ''}">${student.computed.hasRetard ? '<span class="retard-flag">⚠️</span>' : ''}</td>`;
-  cells += `<td class="col-actions"><button class="btn-icon btn-allpaid" title="Tout marquer payé">✅</button><button class="btn-icon btn-delete" title="Supprimer">🗑️</button><span class="drag-handle" title="Réordonner">↕️</span></td>`;
+  cells += `<td class="col-actions"><button class="btn-icon btn-allpaid" title="Tout marquer payé">✅</button><button class="btn-icon btn-delete" title="Mettre à la corbeille">🗑️</button><span class="drag-handle" title="Réordonner">↕️</span></td>`;
 
   tr.innerHTML = cells;
   return tr;
@@ -386,4 +389,56 @@ function renderEmptyTable() {
     row.innerHTML = `<td colspan="${10 + 8}" class="empty-cell" style="text-align:center;color:var(--text-tertiary);padding:32px;">Aucun élève dans cette classe.</td>`;
     tbody.appendChild(row);
   }
+}
+
+/* ---------- Corbeille ---------- */
+
+function corbeilleActionsHtml() {
+  return `<button type="button" class="btn-restore">↩ Restaurer</button>
+    <button type="button" class="btn-icon btn-permadelete" title="Supprimer définitivement">🗑️</button>`;
+}
+
+function renderCorbeilleView(deletedStudents) {
+  const main = document.getElementById('mainContent');
+  if (!main) return;
+
+  const count = deletedStudents.length;
+  const subtitle = count
+    ? `${count} élève${count > 1 ? 's' : ''} supprimé${count > 1 ? 's' : ''} · restaurables à tout moment`
+    : 'Aucun élève supprimé';
+
+  let tableHtml;
+  if (!count) {
+    tableHtml = '<div class="empty-state success">✓ La corbeille est vide.</div>';
+  } else {
+    const rows = deletedStudents.map((s) => {
+      const dateStr = s.deleted_at
+        ? new Date(s.deleted_at).toLocaleDateString('fr-FR', { day: 'numeric', month: 'short', year: 'numeric' })
+        : '—';
+      return `<tr data-student-id="${esc(s.id)}" data-niveau="${esc(s.niveau)}" data-classe="${esc(s.classe)}">
+        <td>${esc(s.niveau)}</td>
+        <td>${esc(s.classe)}</td>
+        <td class="col-nom">${esc(s.nom_complet)}</td>
+        <td class="mono">${esc(s.contact_parent || '')}</td>
+        <td class="mono">${esc(s.annee_scolaire || '')}</td>
+        <td class="mono">${esc(dateStr)}</td>
+        <td class="col-actions">${corbeilleActionsHtml()}</td>
+      </tr>`;
+    }).join('');
+    tableHtml = `<div class="table-wrap"><table class="student-table corbeille-table">
+      <thead><tr><th>Niveau</th><th>Classe</th><th>Élève</th><th>Contact</th><th>Année</th><th>Supprimé le</th><th class="col-actions">Actions</th></tr></thead>
+      <tbody>${rows}</tbody></table></div>`;
+  }
+
+  main.innerHTML = `
+    <header class="page-header">
+      <div>
+        <h1>Corbeille</h1>
+        <p class="subtitle">${esc(subtitle)}</p>
+      </div>
+    </header>
+    <section class="card table-card">
+      <div class="table-card-title">🗑️ Élèves supprimés<span class="count-badge count-zero">${count}</span></div>
+      ${tableHtml}
+    </section>`;
 }

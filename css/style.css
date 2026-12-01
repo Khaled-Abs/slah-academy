@@ -1504,7 +1504,9 @@ tr:hover .col-actions .drag-handle {
 }
 
 .btn-confirm-yes,
-.btn-confirm-no {
+.btn-confirm-no,
+.btn-perma-yes,
+.btn-perma-no {
   border: none;
   border-radius: var(--radius-full);
   padding: 5px 12px;
@@ -1512,23 +1514,60 @@ tr:hover .col-actions .drag-handle {
   font-weight: 600;
 }
 
-.btn-confirm-yes {
+.btn-confirm-yes,
+.btn-perma-yes {
   background: var(--coral);
   color: var(--ink-inverse);
 }
 
-.btn-confirm-yes:hover {
+.btn-confirm-yes:hover,
+.btn-perma-yes:hover {
   background: #F55;
 }
 
-.btn-confirm-no {
+.btn-confirm-no,
+.btn-perma-no {
   background: var(--surface-sunken);
   color: var(--ink-2);
   margin-left: 6px;
 }
 
-.btn-confirm-no:hover {
+.btn-confirm-no:hover,
+.btn-perma-no:hover {
   color: var(--ink-1);
+}
+
+/* ---------- Corbeille ---------- */
+.btn-restore {
+  border: none;
+  border-radius: var(--radius-full);
+  padding: 5px 12px;
+  font-size: 12px;
+  font-weight: 600;
+  background: var(--mint-soft);
+  color: var(--mint);
+  transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
+}
+
+.btn-restore:hover {
+  background: var(--mint);
+  color: var(--ink-inverse);
+}
+
+.btn-permadelete:hover {
+  background: var(--coral-soft);
+  color: var(--coral);
+}
+
+.corbeille-table .col-actions {
+  width: auto;
+  text-align: right;
+}
+
+/* Actions toujours visibles dans la corbeille (pas de survol requis) */
+.corbeille-table .col-actions .btn-icon,
+.corbeille-table .col-actions .btn-restore {
+  opacity: 1;
 }
 
 /* ---------- Dashboard alert tables ---------- */

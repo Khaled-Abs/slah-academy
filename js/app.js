@@ -5,6 +5,7 @@ let currentNiveau = null;
 let currentClasse = null;
 let highlightStudentId = null;
 let classeStudents = [];
+let corbeilleStudents = [];
 
 /* ---------- School year ---------- */
 const YEAR_COUNT = 10;
@@ -44,7 +45,9 @@ let suppressHashChange = false;
 
 function updateHash(view, niveau, classe) {
   let target = '#/dashboard';
-  if (view === 'classe' && niveau && classe) {
+  if (view === 'corbeille') {
+    target = '#/corbeille';
+  } else if (view === 'classe' && niveau && classe) {
     target = '#/classe/' + encodeURIComponent(niveau) + '/' + encodeURIComponent(classe);
   }
   if (location.hash === target) return;
@@ -57,6 +60,7 @@ function updateHash(view, niveau, classe) {
 function parseHash() {
   const raw = location.hash.replace(/^#\/?/, '');
   if (!raw || raw.startsWith('dashboard')) return { view: 'dashboard' };
+  if (raw.startsWith('corbeille')) return { view: 'corbeille' };
   const parts = raw.split('/').map((p) => {
     try { return decodeURIComponent(p); } catch (error) { return p; }
   });
@@ -100,8 +104,8 @@ async function navigateTo(view, niveau = null, classe = null, studentId = null) 
   currentClasse = classe;
   highlightStudentId = studentId;
   updateHash(view, niveau, classe);
-  renderSidebar(niveau, classe);
-  renderIconRail(niveau);
+  renderSidebar(niveau, classe, view);
+  renderIconRail(niveau, view);
   const token = showLoadingState();
 
   try {
@@ -113,6 +117,11 @@ async function navigateTo(view, niveau = null, classe = null, studentId = null) 
       const riskStudents = allStudents.filter((s) => !s.computed.hasRetard && moisImpayes(s.paiements).length > 0);
       const partialStudents = allStudents.filter((s) => MOIS_ORDER.some((m) => s.paiements[m] === 'partiel'));
       renderDashboard({ lateStudents, riskStudents, partialStudents }, computeStatsFromStudents(allStudents));
+    } else if (view === 'corbeille') {
+      const deleted = await getDeletedStudents();
+      if (token !== loadToken) return;
+      corbeilleStudents = deleted;
+      renderCorbeilleView(deleted);
     } else if (view === 'classe') {
       const students = await getClasseData(niveau, classe, ANNEE);
       if (token !== loadToken) return;
@@ -200,7 +209,7 @@ async function setAnnee(annee) {
   try { localStorage.setItem('slah_annee', ANNEE); } catch (error) { /* ignore */ }
   const badge = document.getElementById('anneeBadge');
   if (badge) badge.textContent = ANNEE.replace('-', '\u2013');
-  await navigateTo(currentView === 'classe' ? 'classe' : 'dashboard', currentNiveau, currentClasse);
+  await navigateTo(currentView === 'classe' ? 'classe' : currentView === 'corbeille' ? 'corbeille' : 'dashboard', currentNiveau, currentClasse);
 }
 
 function setupYearPicker() {
@@ -352,6 +361,8 @@ async function init() {
       closeDrawer();
       if (btn.dataset.view === 'dashboard') {
         navigateTo('dashboard');
+      } else if (btn.dataset.view === 'corbeille') {
+        navigateTo('corbeille');
       } else if (btn.dataset.niveau) {
         navigateTo('classe', btn.dataset.niveau, btn.dataset.classe);
       }
@@ -432,6 +443,35 @@ function handleGlobalClick(e) {
   if (allPaidBtn) {
     const tr = allPaidBtn.closest('tr');
     if (tr) markStudentAllPaid(tr.dataset.studentId);
+    return;
+  }
+
+  // Corbeille : restaurer / supprimer définitivement
+  const restoreBtn = e.target.closest('.btn-restore');
+  if (restoreBtn) {
+    const tr = restoreBtn.closest('tr');
+    if (tr) doRestoreStudent(tr);
+    return;
+  }
+
+  const permDeleteBtn = e.target.closest('.btn-permadelete');
+  if (permDeleteBtn) {
+    const tr = permDeleteBtn.closest('tr');
+    if (tr) showPermaConfirm(tr);
+    return;
+  }
+
+  const permaYes = e.target.closest('.btn-perma-yes');
+  if (permaYes) {
+    const tr = permaYes.closest('tr');
+    if (tr) doPermanentDelete(tr);
+    return;
+  }
+
+  const permaNo = e.target.closest('.btn-perma-no');
+  if (permaNo) {
+    const tr = permaNo.closest('tr');
+    if (tr) hidePermaConfirm(tr);
     return;
   }
 
@@ -894,10 +934,12 @@ function setupIconRail() {
       return;
     }
     if (e.target.closest('[data-rail-view]')) {
+      const railBtn = e.target.closest('[data-rail-view]');
       document.documentElement.classList.add('nav-open');
       expandedOnceSession = true;
-      // Déjà sur le tableau de bord : inutile de recharger
-      if (currentView !== 'dashboard') navigateTo('dashboard');
+      const targetView = railBtn.dataset.railView === 'corbeille' ? 'corbeille' : 'dashboard';
+      // Déjà sur la vue demandée : inutile de recharger
+      if (currentView !== targetView) navigateTo(targetView);
       return;
     }
     const monoBtn = e.target.closest('[data-rail-niveau]');
@@ -1067,7 +1109,7 @@ function showDeleteConfirm(tr) {
   const actionsCell = tr.querySelector('.col-actions');
   if (!actionsCell) return;
   tr.classList.add('row-confirm');
-  actionsCell.innerHTML = `<span class="confirm-text">Supprimer ?</span>
+  actionsCell.innerHTML = `<span class="confirm-text">Corbeille ?</span>
     <button class="btn-confirm-yes">Oui</button>
     <button class="btn-confirm-no">Non</button>`;
 }
@@ -1092,7 +1134,7 @@ function doDeleteStudent(tr) {
       tr.remove();
       renderSummaryBar(classeStudents);
       applySearchFilter();
-      showToast('Élève supprimé.', 'success');
+      showToast('Élève déplacé dans la corbeille.', 'success');
       if (!classeStudents.length) renderEmptyTable();
     })
     .catch((error) => {
@@ -1101,6 +1143,60 @@ function doDeleteStudent(tr) {
       if (isAuthRedirect(error)) return;
       hideDeleteConfirm(tr);
       showToast(error.message || 'Erreur lors de la suppression de l\u2019élève.', 'error');
+    });
+}
+
+/* ---------- Corbeille : restauration / suppression définitive ---------- */
+
+function showPermaConfirm(tr) {
+  const actionsCell = tr.querySelector('.col-actions');
+  if (!actionsCell) return;
+  tr.classList.add('row-confirm');
+  actionsCell.innerHTML = `<span class="confirm-text">Définitivement ?</span>
+    <button class="btn-perma-yes">Oui</button>
+    <button class="btn-perma-no">Non</button>`;
+}
+
+function hidePermaConfirm(tr) {
+  tr.classList.remove('row-confirm');
+  const actionsCell = tr.querySelector('.col-actions');
+  if (actionsCell) actionsCell.innerHTML = corbeilleActionsHtml();
+}
+
+function doRestoreStudent(tr) {
+  const studentId = tr.dataset.studentId;
+  tr.classList.add('row-deleting');
+
+  restoreStudent(studentId)
+    .then(() => {
+      corbeilleStudents = corbeilleStudents.filter((s) => s.id !== studentId);
+      renderCorbeilleView(corbeilleStudents);
+      showToast('Élève restauré — il réapparaît dans sa classe.', 'success');
+    })
+    .catch((error) => {
+      console.error(error);
+      tr.classList.remove('row-deleting');
+      if (isAuthRedirect(error)) return;
+      showToast(error.message || 'Erreur lors de la restauration de l\u2019élève.', 'error');
+    });
+}
+
+function doPermanentDelete(tr) {
+  const studentId = tr.dataset.studentId;
+  tr.classList.add('row-deleting');
+
+  deleteStudentPermanently(studentId)
+    .then(() => {
+      corbeilleStudents = corbeilleStudents.filter((s) => s.id !== studentId);
+      renderCorbeilleView(corbeilleStudents);
+      showToast('Élève supprimé définitivement.', 'success');
+    })
+    .catch((error) => {
+      console.error(error);
+      tr.classList.remove('row-deleting');
+      if (isAuthRedirect(error)) return;
+      hidePermaConfirm(tr);
+      showToast(error.message || 'Erreur lors de la suppression définitive.', 'error');
     });
 }
 

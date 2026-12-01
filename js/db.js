@@ -39,8 +39,8 @@ function toFrenchError(error, frenchMessage) {
   if (code === '42501') {
     throw new Error(frenchMessage + ' Accès refusé par la sécurité (RLS).');
   }
-  if (code === 'PGRST204' || /could not find the .* column/i.test(msg)) {
-    throw new Error(frenchMessage + ' Colonne manquante : exécutez « alter table sessions add column if not exists couleur text; » dans Supabase.');
+  if (code === 'PGRST204' || code === '42703' || /could not find the .* column|column .* does not exist/i.test(msg)) {
+    throw new Error(frenchMessage + ' Colonne manquante : exécutez les scripts SQL de mise à jour du README (colonnes « couleur » et « deleted_at »).');
   }
   throw new Error(frenchMessage);
 }
@@ -83,7 +83,7 @@ async function getUserOnce() {
 
 async function getStudents(niveau, classe, anneeScolaire) {
   try {
-    let query = supabaseClient.from('students').select('*');
+    let query = supabaseClient.from('students').select('*').is('deleted_at', null);
     if (niveau) query = query.eq('niveau', niveau);
     if (classe) query = query.eq('classe', classe);
     if (anneeScolaire) query = query.eq('annee_scolaire', anneeScolaire);
@@ -164,13 +164,55 @@ async function updateStudent(id, fields) {
   }
 }
 
+/* Suppression douce : l'élève part dans la corbeille, ses paiements restent intacts. */
 async function deleteStudent(id) {
+  try {
+    const { error } = await supabaseClient
+      .from('students')
+      .update({ deleted_at: new Date().toISOString() })
+      .eq('id', id);
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    toFrenchError(error, "Erreur lors de la suppression de l'élève.");
+  }
+}
+
+async function restoreStudent(id) {
+  try {
+    const { error } = await supabaseClient
+      .from('students')
+      .update({ deleted_at: null })
+      .eq('id', id);
+    if (error) throw error;
+    return true;
+  } catch (error) {
+    toFrenchError(error, "Erreur lors de la restauration de l'élève.");
+  }
+}
+
+async function getDeletedStudents() {
+  try {
+    const { data, error } = await supabaseClient
+      .from('students')
+      .select('*')
+      .not('deleted_at', 'is', null)
+      .order('deleted_at', { ascending: false });
+    if (error) throw error;
+    return data || [];
+  } catch (error) {
+    toFrenchError(error, 'Erreur lors du chargement de la corbeille.');
+  }
+}
+
+/* Suppression définitive : la cascade efface aussi les paiements liés. */
+async function deleteStudentPermanently(id) {
   try {
     const { error } = await supabaseClient.from('students').delete().eq('id', id);
     if (error) throw error;
     return true;
   } catch (error) {
-    toFrenchError(error, "Erreur lors de la suppression de l'élève.");
+    toFrenchError(error, "Erreur lors de la suppression définitive de l'élève.");
   }
 }
 
@@ -222,7 +264,7 @@ async function getEnrichedStudents(anneeScolaire) {
 
 async function getAnneesScolaires() {
   try {
-    const { data, error } = await supabaseClient.from('students').select('annee_scolaire');
+    const { data, error } = await supabaseClient.from('students').select('annee_scolaire').is('deleted_at', null);
     if (error) throw error;
     return [...new Set((data || []).map((r) => r.annee_scolaire))];
   } catch (error) {

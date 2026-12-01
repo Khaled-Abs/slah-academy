@@ -47,6 +47,7 @@ create table students (
   classe text not null,
   annee_scolaire text not null default '2024-2025',
   numero integer,
+  deleted_at timestamptz,
   user_id uuid references auth.users(id) on delete cascade
 );
 
@@ -56,6 +57,9 @@ create policy "Shared access for authenticated users"
 on students for all
 using (auth.role() = 'authenticated')
 with check (auth.role() = 'authenticated');
+
+-- Mise à jour d'une base existante (fonction Corbeille) :
+alter table students add column if not exists deleted_at timestamptz;
 ```
 
 **Table `paiements` + RLS :**
@@ -175,9 +179,10 @@ Vercel déploie automatiquement à chaque push sur `main` (ou cliquez sur **Depl
 3. **Ajouter un élève** : bouton `+ Ajouter un élève` en haut à droite → Numéro (automatique), Nom complet, Contact parent → `Ajouter`.
 4. **Marquer les paiements** : cliquez sur une cellule du mois (Août → Mai) pour faire défiler les statuts : `·` vide → `✓` payé → `✗` impayé → `~` partiel → retour à vide. Chaque clic est enregistré automatiquement.
 5. **Modifier** : double-cliquez sur un nom ou un contact pour le modifier en ligne (Entrée = valider, Échap = annuler).
-6. **Supprimer** : survolez une ligne → 🗑️ → confirmez avec `Oui`.
-7. **Réordonner** : faites glisser la poignée ↕️ d'une ligne pour changer l'ordre (le numéro est mis à jour).
-8. Le **Tableau de bord** montre le total, les retards (2 mois consécutifs impayés) et la liste des élèves en retard — cliquez sur une ligne pour aller à sa classe.
+6. **Supprimer (corbeille)** : survolez une ligne → 🗑️ → confirmez avec `Oui`. L'élève est déplacé dans la **Corbeille** avec tout son historique de paiements — rien n'est perdu.
+7. **Restaurer** : ouvrez la **Corbeille** dans la barre latérale, puis cliquez sur `↩ Restaurer` : l'élève réapparaît dans sa classe avec ses paiements. `🗑️` dans la corbeille supprime définitivement (confirmation demandée).
+8. **Réordonner** : faites glisser la poignée ↕️ d'une ligne pour changer l'ordre (le numéro est mis à jour).
+9. Le **Tableau de bord** montre le total, les retards (2 mois consécutifs impayés) et la liste des élèves en retard — cliquez sur une ligne pour aller à sa classe.
 
 Toutes les données sont enregistrées dans Supabase et restent après rechargement de la page.
 
