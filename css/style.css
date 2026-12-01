@@ -542,7 +542,7 @@ a {
   .main {
     margin-left: 268px;
     padding: 28px 32px;
-    max-width: 1160px;
+    max-width: 1680px;
     transition: margin-left 0.26s var(--ease-out);
   }
 
@@ -1383,8 +1383,10 @@ a {
 }
 
 .th-mark {
-  display: inline-block;
-  margin-left: 4px;
+  position: absolute;
+  top: 50%;
+  right: 2px;
+  transform: translateY(-50%);
   width: 20px;
   height: 20px;
   line-height: 1;
@@ -1404,7 +1406,7 @@ a {
 }
 
 .th-mark:hover {
-  transform: scale(1.1);
+  transform: translateY(-50%) scale(1.1);
 }
 
 .th-bulk-yes,
