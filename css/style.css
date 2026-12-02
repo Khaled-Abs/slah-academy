@@ -1475,8 +1475,10 @@ a {
   cursor: pointer;
 }
 
-.dashboard-table tbody tr:hover {
-  transform: translateX(2px);
+/* Pas de translateX au survol : la ligne dépassait de 2px et faisait
+   apparaître une barre de défilement horizontale inutile. */
+.dashboard-table tbody tr:hover td:first-child {
+  box-shadow: inset 2px 0 0 var(--accent);
 }
 
 .col-num {
