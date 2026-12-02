@@ -50,7 +50,8 @@ function renderIconRail(activeNiveau, activeView) {
   if (trashBtn) trashBtn.classList.toggle('active', activeView === 'corbeille');
   holder.innerHTML = STRUCTURE.map((group) => {
     const active = activeNiveau === group.niveau;
-    return `<button type="button" class="rail-item rail-mono${active ? ' active' : ''}" data-rail-niveau="${esc(group.niveau)}" aria-label="${esc(group.niveau)}">${RAIL_MONOS[group.niveau] || '•'}<span class="rail-more">›</span></button>`;
+    const mono = RAIL_MONOS[group.niveau] || '•';
+    return `<button type="button" class="rail-item rail-mono${active ? ' active' : ''}" data-rail-niveau="${esc(group.niveau)}" aria-label="${esc(mono)} — ${esc(group.niveau)}">${mono}</button>`;
   }).join('');
 }
 
@@ -200,7 +201,7 @@ function renderClasseView(niveau, classe, students, highlightId) {
     + '<th>Contact</th>'
     + '<th class="col-wa">WhatsApp</th>';
   MOIS_ORDER.forEach((mois) => {
-    thead += `<th><span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}">✓</button></th>`;
+    thead += `<th><span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">✓</button></th>`;
   });
   thead += '<th>Note</th><th>Payés</th><th>Retard</th><th class="col-actions">Actions</th></tr></thead>';
 
@@ -386,7 +387,7 @@ function renderEmptyTable() {
   const tbody = document.querySelector('#studentTable tbody');
   if (tbody && !tbody.children.length) {
     const row = document.createElement('tr');
-    row.innerHTML = `<td colspan="${10 + 8}" class="empty-cell" style="text-align:center;color:var(--text-tertiary);padding:32px;">Aucun élève dans cette classe.</td>`;
+    row.innerHTML = `<td colspan="${10 + 8}" class="empty-cell" style="text-align:center;color:var(--ink-3);padding:32px;">Aucun élève dans cette classe.</td>`;
     tbody.appendChild(row);
   }
 }

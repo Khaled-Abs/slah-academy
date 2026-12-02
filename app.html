@@ -11,8 +11,8 @@
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@600;700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css">
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css?v=3">
   <script src="config.local.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/auth.js"></script>
@@ -32,20 +32,20 @@
 
   <div class="app-shell">
     <nav class="icon-rail" id="iconRail" aria-label="Navigation rapide">
-      <button type="button" class="rail-logo" id="railLogo" title="Aller au tableau de bord">S</button>
-      <button type="button" class="rail-item" data-rail-view="dashboard" data-tip="Tableau de bord">📊</button>
+      <button type="button" class="rail-logo" id="railLogo" title="Aller au tableau de bord" aria-label="Aller au tableau de bord">S</button>
+      <button type="button" class="rail-item" data-rail-view="dashboard" data-tip="Tableau de bord" aria-label="Tableau de bord">📊</button>
       <div class="rail-sep"></div>
       <div class="rail-levels" id="railLevels"></div>
       <div class="rail-spacer"></div>
-      <button type="button" class="rail-item" data-rail-view="corbeille" data-tip="Corbeille">🗑️</button>
-      <button type="button" class="rail-item rail-avatar" id="railUserBtn" data-tip="Mon compte">?</button>
+      <button type="button" class="rail-item" data-rail-view="corbeille" data-tip="Corbeille" aria-label="Corbeille">🗑️</button>
+      <button type="button" class="rail-item rail-avatar" id="railUserBtn" data-tip="Mon compte" aria-label="Mon compte">?</button>
     </nav>
 
     <button type="button" id="railExpandHint" class="rail-expand-hint" title="Ouvrir le menu" aria-label="Ouvrir le menu">❯</button>
 
     <aside class="sidebar">
       <div class="sidebar-top">
-        <div class="sidebar-logo">SLAH Academy</div>
+        <div class="sidebar-logo"><span class="logo-word">SLAH</span><span class="logo-tail">Academy</span></div>
         <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer clair/sombre"></button>
         <button type="button" id="navPinBtn" class="nav-pin-btn" title="Épingler / détacher le menu (Ctrl+B)">❮</button>
       </div>

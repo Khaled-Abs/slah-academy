@@ -622,7 +622,7 @@ function applySearchFilter() {
     if (!emptyRow) {
       emptyRow = document.createElement('tr');
       emptyRow.className = 'search-empty';
-      emptyRow.innerHTML = `<td colspan="${MOIS_ORDER.length + 8}" style="text-align:center;color:var(--text-tertiary);padding:28px;"></td>`;
+      emptyRow.innerHTML = `<td colspan="${MOIS_ORDER.length + 8}" style="text-align:center;color:var(--ink-3);padding:28px;"></td>`;
       tbody.appendChild(emptyRow);
     }
     emptyRow.style.display = '';
@@ -680,7 +680,7 @@ async function markStudentAllPaid(studentId) {
 
 function restoreMonthTh(th, mois) {
   delete th.dataset.confirming;
-  th.innerHTML = `<span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}">✓</button>`;
+  th.innerHTML = `<span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">✓</button>`;
 }
 
 function beginMonthBulk(btn) {
