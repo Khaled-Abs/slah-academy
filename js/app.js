@@ -159,10 +159,14 @@ function showLoadingState() {
   loadToken += 1;
   const overlay = document.getElementById('loadingOverlay');
   if (overlay) overlay.hidden = false;
+  const main = document.getElementById('mainContent');
+  if (main) main.setAttribute('aria-busy', 'true');
   clearTimeout(loadWatchdog);
   loadWatchdog = setTimeout(() => {
     const ov = document.getElementById('loadingOverlay');
     if (ov) ov.hidden = true;
+    const main = document.getElementById('mainContent');
+    if (main) main.removeAttribute('aria-busy');
     showToast('Chargement trop long. Vérifiez votre connexion.', 'error');
   }, 10000);
   return loadToken;
@@ -172,12 +176,16 @@ function hideLoadingState() {
   clearTimeout(loadWatchdog);
   const overlay = document.getElementById('loadingOverlay');
   if (overlay) overlay.hidden = true;
+  const main = document.getElementById('mainContent');
+  if (main) main.removeAttribute('aria-busy');
 }
 
 /* ---------- Sélecteur d'année scolaire ---------- */
 
 function closeYearMenus() {
   document.querySelectorAll('.year-menu').forEach((m) => { m.hidden = true; });
+  const pill = document.getElementById('yearPill');
+  if (pill) pill.setAttribute('aria-expanded', 'false');
 }
 
 function toggleYearMenu(menu) {
@@ -186,6 +194,8 @@ function toggleYearMenu(menu) {
   closeYearMenus();
   if (!willOpen) return;
   menu.hidden = false;
+  const pill = document.getElementById('yearPill');
+  if (pill) pill.setAttribute('aria-expanded', 'true');
   menu.innerHTML = '<div class="year-loading">…</div>';
   fillYearMenu(menu);
 }
@@ -224,7 +234,11 @@ function setupYearPicker() {
     if (!e.target.closest('.year-wrap')) {
       closeYearMenus();
       const reportMenu = document.getElementById('reportMenu');
-      if (reportMenu && !e.target.closest('.report-wrap')) reportMenu.hidden = true;
+      if (reportMenu && !e.target.closest('.report-wrap')) {
+        reportMenu.hidden = true;
+        const reportBtn = document.getElementById('btnReport');
+        if (reportBtn) reportBtn.setAttribute('aria-expanded', 'false');
+      }
     }
   });
 }
@@ -384,6 +398,18 @@ async function init() {
   document.addEventListener('click', handleGlobalClick);
   document.addEventListener('dblclick', handleGlobalDblClick);
   document.addEventListener('submit', handleGlobalSubmit);
+  document.addEventListener('keydown', handleEditableKeydown);
+
+  // Lien d'évitement : le routeur écoute hashchange et prendrait « #mainContent »
+  // pour une route inconnue — on déplace le focus sans toucher à l'URL.
+  const skipLink = document.querySelector('.skip-link');
+  if (skipLink) {
+    skipLink.addEventListener('click', (e) => {
+      e.preventDefault();
+      const main = document.getElementById('mainContent');
+      if (main) main.focus();
+    });
+  }
 
   setupDragAndDrop();
   setupYearPicker();
@@ -408,6 +434,13 @@ function handleGlobalClick(e) {
     return;
   }
 
+  // Cellule éditable → édition au clic (le clavier passe par Entrée/Espace)
+  const editTarget = e.target.closest('.editable-cell');
+  if (editTarget && !editingCell) {
+    startInlineEdit(editTarget);
+    return;
+  }
+
   // Back to dashboard from a classe view
   const backBtn = e.target.closest('#btnBackDashboard');
   if (backBtn) {
@@ -419,13 +452,18 @@ function handleGlobalClick(e) {
   const reportBtn = e.target.closest('#btnReport');
   if (reportBtn) {
     const menu = document.getElementById('reportMenu');
-    if (menu) menu.hidden = !menu.hidden;
+    if (menu) {
+      menu.hidden = !menu.hidden;
+      reportBtn.setAttribute('aria-expanded', String(!menu.hidden));
+    }
     return;
   }
   const reportAction = e.target.closest('[data-report-action]');
   if (reportAction) {
     const menu = document.getElementById('reportMenu');
     if (menu) menu.hidden = true;
+    const trigger = document.getElementById('btnReport');
+    if (trigger) trigger.setAttribute('aria-expanded', 'false');
     if (reportAction.dataset.reportAction === 'csv') exportClasseCsv();
     else printClasse();
     return;
@@ -721,23 +759,62 @@ async function doMonthBulk(mois, th) {
 
 /* ---------- Navigation mobile ---------- */
 
-function closeDrawer() {
-  const sidebar = document.querySelector('.sidebar');
+function closeDrawer(restoreFocus) {
+  const sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
   const backdrop = document.getElementById('drawerBackdrop');
+  const toggle = document.getElementById('navToggle');
   if (sidebar) sidebar.classList.remove('open');
   if (backdrop) backdrop.hidden = true;
+  if (toggle) toggle.setAttribute('aria-expanded', 'false');
+  ['mainContent', 'iconRail'].forEach((id) => {
+    const el = document.getElementById(id);
+    if (el) el.removeAttribute('inert');
+  });
+  if (restoreFocus && toggle) toggle.focus();
 }
 
 function setupMobileNav() {
   const toggle = document.getElementById('navToggle');
   const backdrop = document.getElementById('drawerBackdrop');
-  const sidebar = document.querySelector('.sidebar');
+  const sidebar = document.getElementById('sidebar') || document.querySelector('.sidebar');
   if (!toggle || !backdrop || !sidebar) return;
+
+  const setBackgroundInert = (on) => {
+    ['mainContent', 'iconRail'].forEach((id) => {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (on) el.setAttribute('inert', '');
+      else el.removeAttribute('inert');
+    });
+  };
+
   toggle.addEventListener('click', () => {
-    const open = sidebar.classList.toggle('open');
+    const open = !sidebar.classList.contains('open');
+    sidebar.classList.toggle('open', open);
     backdrop.hidden = !open;
+    toggle.setAttribute('aria-expanded', String(open));
+    toggle.setAttribute('aria-label', open ? 'Fermer le menu' : 'Ouvrir le menu');
+    setBackgroundInert(open);
+    if (open) {
+      const first = sidebar.querySelector('.nav-item, button, a[href]');
+      if (first) first.focus();
+    }
   });
-  backdrop.addEventListener('click', closeDrawer);
+
+  backdrop.addEventListener('click', () => closeDrawer(true));
+
+  // Piège de focus : Tab reste dans le panneau tant qu'il est ouvert
+  sidebar.addEventListener('keydown', (e) => {
+    if (e.key !== 'Tab' || !sidebar.classList.contains('open')) return;
+    const items = Array.from(sidebar.querySelectorAll(
+      'button:not([disabled]), a[href], input:not([disabled]), [tabindex]:not([tabindex="-1"])'
+    )).filter((el) => el.offsetParent !== null);
+    if (!items.length) return;
+    const first = items[0];
+    const last = items[items.length - 1];
+    if (e.shiftKey && document.activeElement === first) { e.preventDefault(); last.focus(); }
+    else if (!e.shiftKey && document.activeElement === last) { e.preventDefault(); first.focus(); }
+  });
 }
 
 /* ---------- Rail d'icônes + panneau épinglable ---------- */
@@ -766,6 +843,7 @@ function scheduleFlyoutFade() {
 function closeRailFlyout() {
   clearFlyoutFade();
   if (railFlyout) {
+    if (railFlyout._trigger) railFlyout._trigger.setAttribute('aria-expanded', 'false');
     railFlyout.remove();
     railFlyout = null;
   }
@@ -774,11 +852,17 @@ function closeRailFlyout() {
 function closeUserPop() {
   const p = document.getElementById('railUserPop');
   if (p) p.remove();
+  const btn = document.getElementById('railUserBtn');
+  if (btn) btn.setAttribute('aria-expanded', 'false');
 }
 
 function toggleUserPop(btn) {
   const existing = document.getElementById('railUserPop');
-  if (existing) { existing.remove(); return; }
+  if (existing) {
+    existing.remove();
+    btn.setAttribute('aria-expanded', 'false');
+    return;
+  }
 
   const pop = document.createElement('div');
   pop.id = 'railUserPop';
@@ -798,6 +882,7 @@ function toggleUserPop(btn) {
 
   pop.append(mail, out);
   document.body.appendChild(pop);
+  btn.setAttribute('aria-expanded', 'true');
 
   const r = btn.getBoundingClientRect();
   const top = Math.max(12, Math.min(r.top, window.innerHeight - pop.offsetHeight - 12));
@@ -810,6 +895,10 @@ function openRailFlyout(btn, group) {
   railFlyout = document.createElement('div');
   railFlyout.className = 'rail-flyout';
   railFlyout._niveau = group.niveau;
+  railFlyout._trigger = btn;
+  railFlyout.setAttribute('role', 'group');
+  railFlyout.setAttribute('aria-label', `Classes — ${group.niveau}`);
+  btn.setAttribute('aria-expanded', 'true');
 
   const title = document.createElement('div');
   title.className = 'rail-flyout-title';
@@ -847,6 +936,7 @@ function applyNavPin() {
   const pinBtn = document.getElementById('navPinBtn');
   if (pinBtn) {
     pinBtn.setAttribute('aria-pressed', String(navPinned));
+    pinBtn.setAttribute('aria-label', navPinned ? 'Détacher le menu' : 'Épingler le menu');
     pinBtn.title = navPinned ? 'Détacher et replier le menu (Ctrl+B)' : 'Fermer le menu';
   }
   try { localStorage.setItem('slah_nav_pinned', navPinned ? '1' : '0'); } catch (error) { /* ignore */ }
@@ -1012,7 +1102,24 @@ function setupIconRail() {
       setNavPinned(!navPinned);
     } else if (e.key === 'Escape') {
       closeUserPop();
+      closeYearMenus();
       if (railFlyout) { closeRailFlyout(); return; }
+      const sidebar = document.getElementById('sidebar');
+      if (sidebar && sidebar.classList.contains('open')) { closeDrawer(true); return; }
+      const reportMenu = document.getElementById('reportMenu');
+      if (reportMenu && !reportMenu.hidden) {
+        reportMenu.hidden = true;
+        const reportBtn = document.getElementById('btnReport');
+        if (reportBtn) { reportBtn.setAttribute('aria-expanded', 'false'); reportBtn.focus(); }
+        return;
+      }
+      const addPanel = document.getElementById('addPanel');
+      if (addPanel && !addPanel.hidden) {
+        closeAddPanel();
+        const addBtn = document.getElementById('btnAddStudent');
+        if (addBtn) addBtn.focus();
+        return;
+      }
       if (!navPinned) document.documentElement.classList.remove('nav-open');
     }
   });
@@ -1029,12 +1136,36 @@ function updateRowAfterChange(studentId) {
 
 let editingCell = null;
 
+const EDITABLE_LABELS = {
+  nomComplet: 'Modifier le nom',
+  contactParent: 'Modifier le contact',
+  note: 'Modifier la note'
+};
+
+function syncEditableLabel(cell) {
+  if (!cell) return;
+  const base = EDITABLE_LABELS[cell.dataset.field] || 'Modifier';
+  const value = cell.textContent.trim();
+  cell.setAttribute('aria-label', value ? `${base} — ${value}` : `${base} — vide`);
+}
+
+function handleEditableKeydown(e) {
+  if (editingCell || e.defaultPrevented) return;
+  if (e.key !== 'Enter' && e.key !== ' ' && e.key !== 'Spacebar') return;
+  const cell = e.target.closest && e.target.closest('.editable-cell');
+  if (!cell) return;
+  e.preventDefault();
+  startInlineEdit(cell);
+}
+
 function startInlineEdit(cell) {
   if (editingCell === cell) return;
   if (editingCell) commitInlineEdit(true);
 
   editingCell = cell;
   cell.contentEditable = 'true';
+  cell.setAttribute('role', 'textbox');
+  cell.setAttribute('aria-label', `${EDITABLE_LABELS[cell.dataset.field] || 'Modifier'} — saisie en cours`);
   cell.classList.add('editing');
   cell.focus();
   const range = document.createRange();
@@ -1064,10 +1195,12 @@ function commitInlineEdit(cancel) {
   const newValue = cell.textContent.trim();
 
   cell.contentEditable = 'false';
+  cell.setAttribute('role', 'button');
   cell.classList.remove('editing');
 
   if (cancel || previousValue === newValue) {
     cell.textContent = previousValue;
+    syncEditableLabel(cell);
     return;
   }
 
@@ -1075,6 +1208,7 @@ function commitInlineEdit(cancel) {
   student[field] = newValue;
   if (field === 'contactParent') refreshComputed(student);
   cell.textContent = newValue;
+  syncEditableLabel(cell);
   updateRowAfterChange(studentId);
 
   const payload = {};
@@ -1087,6 +1221,7 @@ function commitInlineEdit(cancel) {
       student[field] = previousValue;
       if (field === 'contactParent') refreshComputed(student);
       cell.textContent = previousValue;
+      syncEditableLabel(cell);
       updateRowAfterChange(studentId);
       showToast('Erreur lors de la modification de l\u2019élève.', 'error');
     });
@@ -1110,8 +1245,10 @@ function showDeleteConfirm(tr) {
   if (!actionsCell) return;
   tr.classList.add('row-confirm');
   actionsCell.innerHTML = `<span class="confirm-text">Corbeille ?</span>
-    <button class="btn-confirm-yes">Oui</button>
-    <button class="btn-confirm-no">Non</button>`;
+    <button type="button" class="btn-confirm-yes">Oui</button>
+    <button type="button" class="btn-confirm-no">Non</button>`;
+  const yes = actionsCell.querySelector('.btn-confirm-yes');
+  if (yes) yes.focus();
 }
 
 function hideDeleteConfirm(tr) {
@@ -1122,6 +1259,8 @@ function hideDeleteConfirm(tr) {
   const newTr = renderStudentRow(student);
   tr.replaceWith(newTr);
   applySearchFilter();
+  const del = newTr.querySelector('.btn-delete');
+  if (del) del.focus();
 }
 
 function doDeleteStudent(tr) {
@@ -1131,11 +1270,18 @@ function doDeleteStudent(tr) {
   deleteStudent(studentId)
     .then(() => {
       classeStudents = classeStudents.filter((s) => s.id !== studentId);
+      const nextTr = tr.nextElementSibling || tr.previousElementSibling;
       tr.remove();
       renderSummaryBar(classeStudents);
       applySearchFilter();
       showToast('Élève déplacé dans la corbeille.', 'success');
       if (!classeStudents.length) renderEmptyTable();
+      const nextBtn = nextTr && nextTr.querySelector ? nextTr.querySelector('.btn-delete') : null;
+      if (nextBtn) nextBtn.focus();
+      else {
+        const addBtn = document.getElementById('btnAddStudent');
+        if (addBtn) addBtn.focus();
+      }
     })
     .catch((error) => {
       console.error(error);
@@ -1153,14 +1299,27 @@ function showPermaConfirm(tr) {
   if (!actionsCell) return;
   tr.classList.add('row-confirm');
   actionsCell.innerHTML = `<span class="confirm-text">Définitivement ?</span>
-    <button class="btn-perma-yes">Oui</button>
-    <button class="btn-perma-no">Non</button>`;
+    <button type="button" class="btn-perma-yes">Oui</button>
+    <button type="button" class="btn-perma-no">Non</button>`;
+  const yes = actionsCell.querySelector('.btn-perma-yes');
+  if (yes) yes.focus();
 }
 
 function hidePermaConfirm(tr) {
   tr.classList.remove('row-confirm');
   const actionsCell = tr.querySelector('.col-actions');
-  if (actionsCell) actionsCell.innerHTML = corbeilleActionsHtml();
+  if (actionsCell) {
+    actionsCell.innerHTML = corbeilleActionsHtml();
+    const btn = actionsCell.querySelector('.btn-permadelete');
+    if (btn) btn.focus();
+  }
+}
+
+function focusCorbeilleFirst() {
+  const next = document.querySelector('.corbeille-table .btn-restore');
+  if (next) { next.focus(); return; }
+  const navBtn = document.querySelector('.nav-item[data-view="corbeille"]');
+  if (navBtn) navBtn.focus();
 }
 
 function doRestoreStudent(tr) {
@@ -1172,6 +1331,7 @@ function doRestoreStudent(tr) {
       corbeilleStudents = corbeilleStudents.filter((s) => s.id !== studentId);
       renderCorbeilleView(corbeilleStudents);
       showToast('Élève restauré — il réapparaît dans sa classe.', 'success');
+      focusCorbeilleFirst();
     })
     .catch((error) => {
       console.error(error);
@@ -1190,6 +1350,7 @@ function doPermanentDelete(tr) {
       corbeilleStudents = corbeilleStudents.filter((s) => s.id !== studentId);
       renderCorbeilleView(corbeilleStudents);
       showToast('Élève supprimé définitivement.', 'success');
+      focusCorbeilleFirst();
     })
     .catch((error) => {
       console.error(error);
@@ -1241,6 +1402,26 @@ function setupDragAndDrop() {
     const tr = e.target.closest('#studentTable tbody tr');
     if (tr) tr.classList.remove('dragging');
     document.querySelectorAll('#studentTable tbody tr').forEach((t) => t.classList.remove('drag-over'));
+  });
+
+  // Alternative clavier au glisser-déposer : flèches haut/bas sur la poignée
+  main.addEventListener('keydown', (e) => {
+    const handle = e.target.closest && e.target.closest('.drag-handle');
+    if (!handle) return;
+    if (e.key !== 'ArrowUp' && e.key !== 'ArrowDown') return;
+    const tr = handle.closest('tr[data-student-id]');
+    if (!tr) return;
+    e.preventDefault();
+    const rows = Array.from(document.querySelectorAll('#studentTable tbody tr[data-student-id]'));
+    const idx = rows.indexOf(tr);
+    const target = e.key === 'ArrowUp' ? rows[idx - 1] : rows[idx + 1];
+    if (!target) return;
+    const movedId = tr.dataset.studentId;
+    reorderRows(movedId, target.dataset.studentId, rows);
+    requestAnimationFrame(() => {
+      const moved = document.querySelector(`#studentTable tbody tr[data-student-id="${movedId}"] .drag-handle`);
+      if (moved) moved.focus();
+    });
   });
 }
 
@@ -1302,30 +1483,42 @@ function moveRowsToOrder(students) {
 function toggleAddPanel() {
   const panel = document.getElementById('addPanel');
   const errorEl = document.getElementById('addError');
+  const addBtn = document.getElementById('btnAddStudent');
   if (!panel) return;
   panel.hidden = !panel.hidden;
   if (errorEl) errorEl.hidden = true;
+  if (addBtn) addBtn.setAttribute('aria-expanded', String(!panel.hidden));
   if (!panel.hidden) {
     const nom = document.getElementById('addNom');
-    if (nom) nom.focus();
+    if (nom) {
+      nom.removeAttribute('aria-invalid');
+      nom.focus();
+    }
   }
 }
 
 function closeAddPanel() {
   const panel = document.getElementById('addPanel');
   const errorEl = document.getElementById('addError');
+  const addBtn = document.getElementById('btnAddStudent');
+  const wasOpen = !!(panel && !panel.hidden);
   if (panel) panel.hidden = true;
   if (errorEl) errorEl.hidden = true;
+  if (addBtn) addBtn.setAttribute('aria-expanded', 'false');
+  if (wasOpen && addBtn) addBtn.focus();
 }
 
 function doAddStudent(form) {
   const errorEl = document.getElementById('addError');
-  const nomComplet = document.getElementById('addNom').value.trim();
+  const nomInput = document.getElementById('addNom');
+  const nomComplet = nomInput.value.trim();
   const numero = parseInt(document.getElementById('addNumero').value, 10);
 
   if (!nomComplet) {
     errorEl.textContent = 'Le nom complet est obligatoire.';
     errorEl.hidden = false;
+    nomInput.setAttribute('aria-invalid', 'true');
+    nomInput.focus();
     return;
   }
 
@@ -1352,6 +1545,7 @@ function doAddStudent(form) {
       renderSummaryBar(classeStudents);
       applySearchFilter();
       closeAddPanel();
+      nomInput.removeAttribute('aria-invalid');
       form.reset();
       showToast('Élève ajouté.', 'success');
     })

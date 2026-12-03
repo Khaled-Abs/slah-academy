@@ -6,6 +6,15 @@ function esc(str) {
   }[c]));
 }
 
+function statutLabel(statut) {
+  switch (statut) {
+    case 'paye': return 'payé';
+    case 'impaye': return 'impayé';
+    case 'partiel': return 'partiel';
+    default: return 'non renseigné';
+  }
+}
+
 function renderSidebar(activeNiveau, activeClasse, view) {
   const nav = document.getElementById('sideNav');
   if (!nav) return;
@@ -15,8 +24,8 @@ function renderSidebar(activeNiveau, activeClasse, view) {
   const step = () => ` style="--i:${i++}"`;
 
   let html = `<div class="nav-section"${step()}>Vue d\u2019ensemble</div>`;
-  html += `<button${step()} class="nav-item ${activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard"><span class="nav-icon">📊</span>Tableau de bord</button>`;
-  html += `<button${step()} class="nav-item ${activeView === 'corbeille' ? 'active' : ''}" data-view="corbeille"><span class="nav-icon">🗑️</span>Corbeille</button>`;
+  html += `<button${step()} class="nav-item ${activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard"${activeView === 'dashboard' ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">📊</span>Tableau de bord</button>`;
+  html += `<button${step()} class="nav-item ${activeView === 'corbeille' ? 'active' : ''}" data-view="corbeille"${activeView === 'corbeille' ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">🗑️</span>Corbeille</button>`;
   html += `<div class="nav-divider"${step()}></div>`;
   html += `<div class="nav-section"${step()}>Niveaux</div>`;
 
@@ -24,7 +33,7 @@ function renderSidebar(activeNiveau, activeClasse, view) {
     html += `<div class="nav-level"${step()}>📁 ${esc(group.niveau)}</div>`;
     group.classes.forEach((classe) => {
       const active = activeView === 'classe' && activeNiveau === group.niveau && activeClasse === classe;
-      html += `<button${step()} class="nav-item nav-classe ${active ? 'active' : ''}" data-niveau="${esc(group.niveau)}" data-classe="${esc(classe)}">${esc(classe)}</button>`;
+      html += `<button${step()} class="nav-item nav-classe ${active ? 'active' : ''}" data-niveau="${esc(group.niveau)}" data-classe="${esc(classe)}"${active ? ' aria-current="page"' : ''}>${esc(classe)}</button>`;
     });
   });
 
@@ -45,13 +54,21 @@ function renderIconRail(activeNiveau, activeView) {
   const holder = document.getElementById('railLevels');
   if (!holder) return;
   const dashBtn = document.querySelector('.icon-rail [data-rail-view="dashboard"]');
-  if (dashBtn) dashBtn.classList.toggle('active', activeView === 'dashboard');
+  if (dashBtn) {
+    dashBtn.classList.toggle('active', activeView === 'dashboard');
+    if (activeView === 'dashboard') dashBtn.setAttribute('aria-current', 'page');
+    else dashBtn.removeAttribute('aria-current');
+  }
   const trashBtn = document.querySelector('.icon-rail [data-rail-view="corbeille"]');
-  if (trashBtn) trashBtn.classList.toggle('active', activeView === 'corbeille');
+  if (trashBtn) {
+    trashBtn.classList.toggle('active', activeView === 'corbeille');
+    if (activeView === 'corbeille') trashBtn.setAttribute('aria-current', 'page');
+    else trashBtn.removeAttribute('aria-current');
+  }
   holder.innerHTML = STRUCTURE.map((group) => {
     const active = activeNiveau === group.niveau;
     const mono = RAIL_MONOS[group.niveau] || '•';
-    return `<button type="button" class="rail-item rail-mono${active ? ' active' : ''}" data-rail-niveau="${esc(group.niveau)}" aria-label="${esc(mono)} — ${esc(group.niveau)}">${mono}</button>`;
+    return `<button type="button" class="rail-item rail-mono${active ? ' active' : ''}" data-rail-niveau="${esc(group.niveau)}" aria-label="${esc(mono)} — ${esc(group.niveau)}" aria-haspopup="true" aria-expanded="false"${active ? ' aria-current="page"' : ''}>${mono}</button>`;
   }).join('');
 }
 
@@ -77,7 +94,7 @@ function buildAlertTable(rows, kind) {
     const chipCls = kind === 'partial' ? 'chip-mois chip-partiel' : 'chip-mois';
     const chips = mois.map((m) => `<span class="${chipCls}">${esc(moisLabel(m))}</span>`).join('');
     const wa = s.computed.whatsapp
-      ? `<a class="btn-icon btn-wa" href="${esc(s.computed.whatsapp)}" target="_blank" rel="noopener" title="WhatsApp">💬</a>`
+      ? `<a class="btn-icon btn-wa" href="${esc(s.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">💬</a>`
       : '';
     const noteHtml = s.note ? `<span class="cell-note">${NOTE_SVG}<span>${esc(s.note)}</span></span>` : '';
     html += `<tr data-niveau="${esc(s.niveau)}" data-classe="${esc(s.classe)}" data-student-id="${esc(s.id)}">
@@ -109,7 +126,7 @@ function renderDashboard(data, stats) {
       <div class="dash-actions">
         <a class="btn btn-ghost" href="calendar.html" target="_blank" rel="noopener">📅 Calendrier</a>
         <span class="year-wrap">
-          <button type="button" class="btn btn-ghost" id="yearPill">🎓 ${esc(ANNEE)} ▾</button>
+          <button type="button" class="btn btn-ghost" id="yearPill" aria-expanded="false" aria-controls="yearMenu" aria-haspopup="true">🎓 ${esc(ANNEE)} ▾</button>
           <div class="year-menu" id="yearMenu" hidden></div>
         </span>
       </div>
@@ -117,49 +134,49 @@ function renderDashboard(data, stats) {
 
     <section class="stats-grid dash-stats">
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-accent">👥</span><span class="stat-label">Élèves inscrits</span></div>
+        <div class="stat-top"><span class="stat-icon ic-accent" aria-hidden="true">👥</span><span class="stat-label">Élèves inscrits</span></div>
         <div class="stat-value">${stats.totalStudents}</div>
         <div class="stat-foot">Saison ${esc(ANNEE)}</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-retard">⚠️</span><span class="stat-label">En retard</span></div>
+        <div class="stat-top"><span class="stat-icon ic-retard" aria-hidden="true">⚠️</span><span class="stat-label">En retard</span></div>
         <div class="stat-value${lateStudents.length ? ' val-retard' : ''}">${lateStudents.length}</div>
         <div class="stat-foot">${lateStudents.length ? '2 mois impayés consécutifs' : 'Aucun retard 🎉'}</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-warn">👁️</span><span class="stat-label">À risque</span></div>
+        <div class="stat-top"><span class="stat-icon ic-warn" aria-hidden="true">👁️</span><span class="stat-label">À risque</span></div>
         <div class="stat-value${riskStudents.length ? ' val-warn' : ''}">${riskStudents.length}</div>
         <div class="stat-foot">${riskStudents.length ? '1 mois impayé · à surveiller' : 'Tout est en ordre'}</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-violet">💰</span><span class="stat-label">Paiements partiels</span></div>
+        <div class="stat-top"><span class="stat-icon ic-violet" aria-hidden="true">💰</span><span class="stat-label">Paiements partiels</span></div>
         <div class="stat-value${partialStudents.length ? ' val-violet' : ''}">${partialStudents.length}</div>
         <div class="stat-foot">élèves concernés</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-month">🗓️</span><span class="stat-label">Mois en cours</span></div>
+        <div class="stat-top"><span class="stat-icon ic-month" aria-hidden="true">🗓️</span><span class="stat-label">Mois en cours</span></div>
         <div class="stat-value val-mois">${esc(moisLabel(moisCourant))}</div>
         <div class="stat-foot">Mois scolaire actuel</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-paye">🎯</span><span class="stat-label">Ponctualité</span></div>
+        <div class="stat-top"><span class="stat-icon ic-paye" aria-hidden="true">🎯</span><span class="stat-label">Ponctualité</span></div>
         <div class="stat-value val-paye">${stats.onTimeRate}%</div>
         <div class="stat-foot">${stats.paidThisMonth}/${stats.totalStudents} payés · dernier mois saisi</div>
       </div>
     </section>
 
     <section class="card table-card">
-      <div class="table-card-title">⚠️ Élèves en retard de paiement<span class="${badgeFor(lateStudents.length, 'late')}">${lateStudents.length}</span></div>
+      <div class="table-card-title"><span aria-hidden="true">⚠️</span> Élèves en retard de paiement<span class="${badgeFor(lateStudents.length, 'late')}">${lateStudents.length}</span></div>
       ${buildAlertTable(lateStudents, 'late')}
     </section>
 
     <section class="card table-card">
-      <div class="table-card-title">👁️ Élèves à surveiller<span class="${badgeFor(riskStudents.length, 'risk')}">${riskStudents.length}</span></div>
+      <div class="table-card-title"><span aria-hidden="true">👁️</span> Élèves à surveiller<span class="${badgeFor(riskStudents.length, 'risk')}">${riskStudents.length}</span></div>
       ${buildAlertTable(riskStudents, 'risk')}
     </section>
 
     <section class="card table-card">
-      <div class="table-card-title">💰 Paiements partiels<span class="${badgeFor(partialStudents.length, 'partial')}">${partialStudents.length}</span></div>
+      <div class="table-card-title"><span aria-hidden="true">💰</span> Paiements partiels<span class="${badgeFor(partialStudents.length, 'partial')}">${partialStudents.length}</span></div>
       ${buildAlertTable(partialStudents, 'partial')}
     </section>`;
 
@@ -214,13 +231,13 @@ function renderClasseView(niveau, classe, students, highlightId) {
       <div class="header-actions">
         <button class="btn btn-ghost" id="btnBackDashboard">Tableau de bord</button>
         <span class="report-wrap">
-          <button type="button" class="btn btn-ghost" id="btnReport">📄 Rapport ▾</button>
+          <button type="button" class="btn btn-ghost" id="btnReport" aria-expanded="false" aria-controls="reportMenu" aria-haspopup="true">📄 Rapport ▾</button>
           <div class="report-menu" id="reportMenu" hidden>
             <button type="button" class="report-item" data-report-action="print">🖨️ Imprimer</button>
             <button type="button" class="report-item" data-report-action="csv">📥 Exporter CSV</button>
           </div>
         </span>
-        <button class="btn btn-primary" id="btnAddStudent">+ Ajouter un élève</button>
+        <button class="btn btn-primary" id="btnAddStudent" aria-expanded="false" aria-controls="addPanel">+ Ajouter un élève</button>
       </div>
     </header>
 
@@ -228,10 +245,10 @@ function renderClasseView(niveau, classe, students, highlightId) {
     <div id="summaryBar" class="summary-bar"></div>
 
     <div class="search-bar">
-      <span class="search-icon"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
-      <input type="search" id="studentSearch" placeholder="Rechercher un élève…" autocomplete="off">
-      <button type="button" class="search-clear" id="searchClear" title="Effacer" hidden>✕</button>
-      <span class="search-hint" id="searchHint"></span>
+      <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+      <input type="search" id="studentSearch" placeholder="Rechercher un élève…" autocomplete="off" aria-label="Rechercher un élève">
+      <button type="button" class="search-clear" id="searchClear" aria-label="Effacer la recherche" hidden>✕</button>
+      <span class="search-hint" id="searchHint" role="status" aria-live="polite"></span>
     </div>
 
     <section class="card table-card">
@@ -273,24 +290,27 @@ function renderStudentRow(student) {
     : (student.computed.moisPayes < 5 ? 'payes-warn' : 'payes-default');
 
   const wa = student.computed.whatsapp
-    ? `<a class="btn-icon btn-wa" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" title="WhatsApp">💬</a>`
+    ? `<a class="btn-icon btn-wa" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">💬</a>`
     : '';
 
   let cells = `<td class="col-num">${student.numero || ''}</td>`;
-  cells += `<td class="col-nom"><span class="editable-cell" data-field="nomComplet" title="Double-cliquez pour modifier">${esc(student.nomComplet)}</span></td>`;
-  cells += `<td class="col-contact"><span class="editable-cell mono" data-field="contactParent" title="Double-cliquez pour modifier">${esc(student.contactParent)}</span></td>`;
+  const nomLabel = `Modifier le nom — ${student.nomComplet}`;
+  const contactLabel = `Modifier le contact — ${student.contactParent || 'aucun'}`;
+  const noteLabel = `Modifier la note — ${student.note || 'aucune'}`;
+  cells += `<td class="col-nom"><span class="editable-cell" data-field="nomComplet" tabindex="0" role="button" aria-label="${esc(nomLabel)}" title="Cliquez pour modifier">${esc(student.nomComplet)}</span></td>`;
+  cells += `<td class="col-contact"><span class="editable-cell mono" data-field="contactParent" tabindex="0" role="button" aria-label="${esc(contactLabel)}" title="Cliquez pour modifier">${esc(student.contactParent)}</span></td>`;
   cells += `<td class="col-wa">${wa}</td>`;
 
   MOIS_ORDER.forEach((mois) => {
     const statut = student.paiements[mois] || '';
-    const title = moisLabel(mois);
-    cells += `<td class="col-mois"><button class="statut-chip ${statutClass(statut)}" data-student-id="${student.id}" data-mois="${mois}" data-statut="${statut}" title="${esc(title)}">${statutGlyph(statut)}</button></td>`;
+    const title = `${moisLabel(mois)} — ${statutLabel(statut)}`;
+    cells += `<td class="col-mois"><button class="statut-chip ${statutClass(statut)}" data-student-id="${student.id}" data-mois="${mois}" data-statut="${statut}" title="${esc(title)}" aria-label="${esc(title)}">${statutGlyph(statut)}</button></td>`;
   });
 
-  cells += `<td class="col-note"><span class="editable-cell" data-field="note" title="${esc(student.note || 'Double-cliquez pour ajouter une note')}">${esc(student.note || '')}</span></td>`;
+  cells += `<td class="col-note"><span class="editable-cell" data-field="note" tabindex="0" role="button" aria-label="${esc(noteLabel)}" title="${esc(student.note || 'Cliquez pour ajouter une note')}">${esc(student.note || '')}</span></td>`;
   cells += `<td class="col-payes"><span class="payes-count ${payesClass}">${student.computed.moisPayes}/10</span></td>`;
-  cells += `<td class="col-retard${student.computed.hasRetard ? ' has-retard' : ''}">${student.computed.hasRetard ? '<span class="retard-flag">⚠️</span>' : ''}</td>`;
-  cells += `<td class="col-actions"><button class="btn-icon btn-allpaid" title="Tout marquer payé">✅</button><button class="btn-icon btn-delete" title="Mettre à la corbeille">🗑️</button><span class="drag-handle" title="Réordonner">↕️</span></td>`;
+  cells += `<td class="col-retard${student.computed.hasRetard ? ' has-retard' : ''}">${student.computed.hasRetard ? '<span class="retard-flag" role="img" aria-label="En retard">⚠️</span>' : ''}</td>`;
+  cells += `<td class="col-actions"><button type="button" class="btn-icon btn-allpaid" aria-label="Tout marquer payé — ${esc(student.nomComplet)}" title="Tout marquer payé">✅</button><button type="button" class="btn-icon btn-delete" aria-label="Mettre ${esc(student.nomComplet)} à la corbeille" title="Mettre à la corbeille">🗑️</button><button type="button" class="drag-handle" aria-label="Réordonner ${esc(student.nomComplet)} — flèches haut et bas" title="Réordonner (flèches haut/bas)">↕️</button></td>`;
 
   tr.innerHTML = cells;
   return tr;
@@ -307,6 +327,9 @@ function updateCell(studentId, mois, statut) {
   chip.className = `statut-chip ${statutClass(statut)}`;
   chip.textContent = statutGlyph(statut);
   chip.dataset.statut = statut;
+  const label = `${moisLabel(chip.dataset.mois)} — ${statutLabel(statut)}`;
+  chip.title = label;
+  chip.setAttribute('aria-label', label);
 }
 
 function updateRowCell(row, student) {
@@ -327,7 +350,7 @@ function updateRowCell(row, student) {
   const waCell = row.querySelector('.col-wa');
   if (waCell) {
     waCell.innerHTML = student.computed.whatsapp
-      ? `<a class="btn-icon" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" title="WhatsApp">💬</a>`
+      ? `<a class="btn-icon" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">💬</a>`
       : '';
   }
   row.classList.toggle('row-retard', student.computed.hasRetard);
@@ -338,13 +361,13 @@ function renderAddPanel(niveau, classe, nextNumero) {
   const container = document.getElementById('addPanelContainer');
   if (!container) return;
   container.innerHTML = `
-    <form class="add-panel card" id="addPanel" hidden>
-      <div class="add-title">Ajouter un élève — ${esc(niveau)} · ${esc(classe)}</div>
+    <form class="add-panel card" id="addPanel" hidden aria-label="Ajouter un élève">
+      <h2 class="add-title">Ajouter un élève — ${esc(niveau)} · ${esc(classe)}</h2>
       <label class="field"><span class="field-label">Numéro</span>
         <input type="number" id="addNumero" min="1" value="${nextNumero}">
       </label>
       <label class="field"><span class="field-label">Nom complet</span>
-        <input type="text" id="addNom" required placeholder="Nom et prénom" autocomplete="off">
+        <input type="text" id="addNom" required placeholder="Nom et prénom" autocomplete="off" aria-describedby="addError">
       </label>
       <label class="field"><span class="field-label">Contact parent</span>
         <input type="tel" id="addContact" placeholder="+216 55 000 000" autocomplete="off">
@@ -353,7 +376,7 @@ function renderAddPanel(niveau, classe, nextNumero) {
         <button type="submit" class="btn btn-primary" id="btnAddSubmit">Ajouter</button>
         <button type="button" class="btn btn-ghost" id="btnAddCancel">Annuler</button>
       </div>
-      <div class="inline-error" id="addError" hidden></div>
+      <div class="inline-error" id="addError" role="alert" hidden></div>
     </form>`;
 }
 
@@ -362,12 +385,16 @@ function showToast(message, type = 'info') {
   if (!container) {
     container = document.createElement('div');
     container.className = 'toast-container';
+    container.setAttribute('role', 'status');
+    container.setAttribute('aria-live', 'polite');
+    container.setAttribute('aria-atomic', 'false');
     document.body.appendChild(container);
   }
 
   const toast = document.createElement('div');
   toast.className = `toast toast-${type}`;
-  toast.innerHTML = '<span class="toast-dot"></span><span class="toast-msg"></span>';
+  if (type === 'error') toast.setAttribute('role', 'alert');
+  toast.innerHTML = '<span class="toast-dot" aria-hidden="true"></span><span class="toast-msg"></span>';
   toast.querySelector('.toast-msg').textContent = message;
   container.appendChild(toast);
 
@@ -396,7 +423,7 @@ function renderEmptyTable() {
 
 function corbeilleActionsHtml() {
   return `<button type="button" class="btn-restore">↩ Restaurer</button>
-    <button type="button" class="btn-icon btn-permadelete" title="Supprimer définitivement">🗑️</button>`;
+    <button type="button" class="btn-icon btn-permadelete" aria-label="Supprimer définitivement" title="Supprimer définitivement">🗑️</button>`;
 }
 
 function renderCorbeilleView(deletedStudents) {
@@ -439,7 +466,7 @@ function renderCorbeilleView(deletedStudents) {
       </div>
     </header>
     <section class="card table-card">
-      <div class="table-card-title">🗑️ Élèves supprimés<span class="count-badge count-zero">${count}</span></div>
+      <div class="table-card-title"><span aria-hidden="true">🗑️</span> Élèves supprimés<span class="count-badge count-zero">${count}</span></div>
       ${tableHtml}
     </section>`;
 }

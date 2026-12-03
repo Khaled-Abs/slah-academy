@@ -4,7 +4,9 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Séances hebdomadaires — SLAH Academy</title>
-  <script>try{if(localStorage.getItem('slah_theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}</script>
+  <meta name="description" content="SLAH Academy — calendrier des séances hebdomadaires.">
+  <meta name="theme-color" content="#F4F1E9">
+  <script>try{if(localStorage.getItem('slah_theme')==='dark'){document.documentElement.classList.add('dark-mode');var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content='#12161B'}}catch(e){}</script>
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -36,6 +38,8 @@
       --font-display: 'Fraunces', Georgia, serif;
       --font-body:    'Inter', -apple-system, sans-serif;
       --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+
+      color-scheme: light;
     }
 
     * { margin: 0; padding: 0; box-sizing: border-box; }
@@ -49,6 +53,23 @@
     button { font-family: var(--font-body); cursor: pointer; color: inherit; }
     input { font-family: var(--font-body); }
     a { text-decoration: none; }
+
+    .sr-only {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      padding: 0;
+      margin: -1px;
+      overflow: hidden;
+      clip: rect(0, 0, 0, 0);
+      white-space: nowrap;
+      border: 0;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
 
     .topbar {
       max-width: 1200px;
@@ -364,6 +385,7 @@
 
     /* ---------- Mode sombre ---------- */
     .dark-mode {
+      color-scheme: dark;
       --bg:              #12161B;
       --surface:         #1A2028;
       --surface-sunken:  #232B34;
@@ -422,25 +444,26 @@
   </style>
 </head>
 <body>
+  <h1 class="sr-only">Séances hebdomadaires — SLAH Academy</h1>
   <div class="topbar">
     <div class="topbar-left">
       <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer clair/sombre"></button>
       <a class="back-link" href="app.html">← Tableau de bord</a>
     </div>
     <div class="add-event-form">
-      <input type="text" id="quickTitle" placeholder="Titre de la séance (aujourd'hui)" />
-      <button class="btn-blue" onclick="quickAdd()">Ajouter</button>
+      <input type="text" id="quickTitle" placeholder="Titre de la séance (aujourd'hui)…" aria-label="Titre de la séance à ajouter aujourd'hui" />
+      <button class="btn-blue" id="quickAddBtn">Ajouter</button>
     </div>
   </div>
   <div class="loading-note" id="loadingNote">Chargement des séances…</div>
 
-  <div class="event-editor" id="eventEditor" hidden>
+  <div class="event-editor" id="eventEditor" role="dialog" aria-labelledby="editorLabel" hidden>
     <span class="editor-title-label" id="editorLabel">Nouvelle séance</span>
-    <input type="text" id="editorTitle" placeholder="Titre de la séance" autocomplete="off" />
+    <input type="text" id="editorTitle" placeholder="Titre de la séance…" autocomplete="off" aria-label="Titre de la séance" />
     <div class="editor-start" id="editorStart"></div>
-    <span class="palette-label">Étiquette couleur</span>
-    <div class="palette" id="palette"></div>
-    <div class="editor-error" id="editorError" hidden></div>
+    <span class="palette-label" id="paletteLabel">Étiquette couleur</span>
+    <div class="palette" id="palette" role="group" aria-labelledby="paletteLabel"></div>
+    <div class="editor-error" id="editorError" role="alert" hidden></div>
     <div class="editor-actions">
       <button type="button" id="editorSave">Enregistrer</button>
       <button type="button" id="editorDelete" hidden>Supprimer</button>
@@ -449,7 +472,7 @@
   </div>
 
   <div id="calendar"></div>
-  <div class="toast" id="toast"></div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="config.local.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
@@ -464,6 +487,7 @@
     let editingId = null;
     let pendingStart = null;
     let selectedCouleur = '#4C8DFF';
+    let editorReturnFocus = null;
 
     const PALETTE = [
       { hex: '#4C8DFF', nom: 'Séance' },
@@ -487,6 +511,7 @@
       const t = document.getElementById('toast');
       t.textContent = message;
       t.className = 'toast show' + (type === 'error' ? ' error' : '');
+      t.setAttribute('role', type === 'error' ? 'alert' : 'status');
       clearTimeout(t._timer);
       t._timer = setTimeout(() => { t.className = 'toast'; }, 3000);
     }
@@ -497,7 +522,7 @@
 
     function buildPalette() {
       paletteEl.innerHTML = PALETTE.map((c) =>
-        `<button type="button" class="swatch${c.hex === selectedCouleur ? ' sel' : ''}" data-hex="${c.hex}" title="${c.nom}" style="background:${c.hex}"></button>`
+        `<button type="button" class="swatch${c.hex === selectedCouleur ? ' sel' : ''}" data-hex="${c.hex}" aria-label="${c.nom}" aria-pressed="${c.hex === selectedCouleur}" title="${c.nom}" style="background:${c.hex}"></button>`
       ).join('');
     }
 
@@ -506,6 +531,8 @@
       if (!sw) return;
       selectedCouleur = sw.dataset.hex;
       buildPalette();
+      const selected = paletteEl.querySelector('.swatch[aria-pressed="true"]');
+      if (selected) selected.focus();
     });
 
     function fmtDate(value) {
@@ -517,6 +544,7 @@
     }
 
     function openEditor(options) {
+      if (editorEl.hidden) editorReturnFocus = document.activeElement;
       editingId = options.id || null;
       pendingStart = options.start || null;
       selectedCouleur = options.couleur || DEFAULT_COULEUR;
@@ -534,6 +562,13 @@
       editorEl.hidden = true;
       editingId = null;
       pendingStart = null;
+      const back = editorReturnFocus;
+      editorReturnFocus = null;
+      if (back && typeof back.focus === 'function' && document.contains(back)) back.focus();
+      else {
+        const addBtn = document.getElementById('quickAddBtn');
+        if (addBtn) addBtn.focus();
+      }
     }
 
     function isAuthRedirect(error) {
@@ -715,6 +750,10 @@
       document.getElementById('editorSave').addEventListener('click', saveEditor);
       document.getElementById('editorDelete').addEventListener('click', deleteEditing);
       document.getElementById('editorCancel').addEventListener('click', closeEditor);
+      document.getElementById('quickAddBtn').addEventListener('click', quickAdd);
+      document.getElementById('quickTitle').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); quickAdd(); }
+      });
       editorTitle.addEventListener('keydown', (e) => {
         if (e.key === 'Enter') saveEditor();
         if (e.key === 'Escape') closeEditor();
@@ -741,6 +780,8 @@
       btn.addEventListener('click', () => {
         const dark = document.documentElement.classList.toggle('dark-mode');
         try { localStorage.setItem('slah_theme', dark ? 'dark' : 'light'); } catch (e) {}
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#12161B' : '#F4F1E9';
         paint();
       });
     })();

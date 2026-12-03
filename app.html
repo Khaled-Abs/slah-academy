@@ -5,7 +5,8 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SLAH Academy — Suivi des paiements</title>
-  <script>try{if(localStorage.getItem('slah_theme')==='dark')document.documentElement.classList.add('dark-mode')}catch(e){}</script>
+  <meta name="theme-color" content="#F4F1E9">
+  <script>try{if(localStorage.getItem('slah_theme')==='dark'){document.documentElement.classList.add('dark-mode');var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content='#12161B'}}catch(e){}</script>
   <script>try{if(localStorage.getItem('slah_nav_pinned')!=='0')document.documentElement.classList.add('nav-pinned')}catch(e){}</script>
   <meta name="description" content="SLAH Academy — suivi des paiements mensuels des élèves.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg">
@@ -22,12 +23,14 @@
   <script src="js/app.js"></script>
 </head>
 <body>
-  <div id="loadingOverlay" class="loading-overlay">
+  <a class="skip-link" href="#mainContent">Aller au contenu</a>
+
+  <div id="loadingOverlay" class="loading-overlay" role="status" aria-live="polite">
     <div class="spinner"></div>
     <div class="loading-text">Chargement…</div>
   </div>
 
-  <button id="navToggle" class="nav-toggle" aria-label="Ouvrir le menu">☰</button>
+  <button id="navToggle" class="nav-toggle" aria-label="Ouvrir le menu" aria-expanded="false" aria-controls="sidebar">☰</button>
   <div id="drawerBackdrop" class="drawer-backdrop" hidden></div>
 
   <div class="app-shell">
@@ -38,16 +41,16 @@
       <div class="rail-levels" id="railLevels"></div>
       <div class="rail-spacer"></div>
       <button type="button" class="rail-item" data-rail-view="corbeille" data-tip="Corbeille" aria-label="Corbeille">🗑️</button>
-      <button type="button" class="rail-item rail-avatar" id="railUserBtn" data-tip="Mon compte" aria-label="Mon compte">?</button>
+      <button type="button" class="rail-item rail-avatar" id="railUserBtn" data-tip="Mon compte" aria-label="Mon compte" aria-haspopup="true" aria-expanded="false">?</button>
     </nav>
 
     <button type="button" id="railExpandHint" class="rail-expand-hint" title="Ouvrir le menu" aria-label="Ouvrir le menu">❯</button>
 
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar">
       <div class="sidebar-top">
         <div class="sidebar-logo"><span class="logo-word">SLAH</span><span class="logo-tail">Academy</span></div>
         <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer clair/sombre"></button>
-        <button type="button" id="navPinBtn" class="nav-pin-btn" title="Épingler / détacher le menu (Ctrl+B)">❮</button>
+        <button type="button" id="navPinBtn" class="nav-pin-btn" title="Épingler / détacher le menu (Ctrl+B)" aria-label="Épingler le menu" aria-pressed="true">❮</button>
       </div>
 
       <nav class="side-nav" id="sideNav"></nav>
@@ -58,7 +61,7 @@
       </div>
     </aside>
 
-    <main class="main" id="mainContent"></main>
+    <main class="main" id="mainContent" tabindex="-1"></main>
   </div>
 
   <script>
@@ -76,6 +79,8 @@
       btn.addEventListener('click', () => {
         const dark = document.documentElement.classList.toggle('dark-mode');
         try { localStorage.setItem('slah_theme', dark ? 'dark' : 'light'); } catch (e) {}
+        const meta = document.querySelector('meta[name="theme-color"]');
+        if (meta) meta.content = dark ? '#12161B' : '#F4F1E9';
         paint();
       });
     })();
