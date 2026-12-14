@@ -30,11 +30,18 @@ function renderSidebar(activeNiveau, activeClasse, view) {
   html += `<div class="nav-section"${step()}>Niveaux</div>`;
 
   STRUCTURE.forEach((group) => {
+    const mono = RAIL_MONOS[group.niveau] || '•';
+    const levelActive = activeView === 'classe' && activeNiveau === group.niveau;
+    // Groupe niveau + classes : en barre réduite, un clic sur le monogramme
+    // déplie les noms de classes juste en dessous.
+    html += `<div class="nav-group${levelActive ? ' expanded' : ''}">`;
+    html += `<button${step()} type="button" class="nav-item nav-level-btn${levelActive ? ' active' : ''}" data-level="${esc(group.niveau)}" aria-label="Voir les classes — ${esc(group.niveau)}" title="Voir les classes — ${esc(group.niveau)}">${esc(mono)}<span class="nav-level-caret" aria-hidden="true">›</span></button>`;
     html += `<div class="nav-level"${step()}>📁 ${esc(group.niveau)}</div>`;
     group.classes.forEach((classe) => {
       const active = activeView === 'classe' && activeNiveau === group.niveau && activeClasse === classe;
-      html += `<button${step()} class="nav-item nav-classe ${active ? 'active' : ''}" data-niveau="${esc(group.niveau)}" data-classe="${esc(classe)}"${active ? ' aria-current="page"' : ''}>${esc(classe)}</button>`;
+      html += `<button${step()} class="nav-item nav-classe ${active ? 'active' : ''}" data-niveau="${esc(group.niveau)}" data-classe="${esc(classe)}" title="${esc(group.niveau)} — ${esc(classe)}"${active ? ' aria-current="page"' : ''}>${esc(classe)}</button>`;
     });
+    html += `</div>`;
   });
 
   nav.innerHTML = html;

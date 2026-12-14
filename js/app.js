@@ -370,6 +370,36 @@ async function init() {
   const sideNav = document.getElementById('sideNav');
   if (sideNav) {
     sideNav.addEventListener('click', (e) => {
+      // Barre latérale réduite : un monogramme de niveau rouvre la barre
+      // pour rendre les noms de classes visibles.
+      const levelBtn = e.target.closest('[data-level]');
+      if (levelBtn) {
+        const niveau = levelBtn.dataset.level;
+        const group = STRUCTURE.find((g) => g.niveau === niveau);
+        if (!group) return;
+        closeRailFlyout();
+        const viaKeyboard = e.detail === 0;
+        const sidebar = document.getElementById('sidebar');
+        const collapseBtn = document.getElementById('sidebarCollapseBtn');
+        if (sidebar && sidebar.classList.contains('collapsed') && collapseBtn) {
+          collapseBtn.click();
+        }
+        requestAnimationFrame(() => {
+          const nav = document.getElementById('sideNav');
+          if (!nav) return;
+          const target = [...nav.querySelectorAll('.nav-group')].find((g) => {
+            const b = g.querySelector('[data-level]');
+            return b && b.dataset.level === niveau;
+          });
+          const heading = target && target.querySelector('.nav-level');
+          if (heading) heading.scrollIntoView({ block: 'nearest', behavior: 'smooth' });
+          // Clavier : garder le focus dans la navigation après l'expansion
+          const firstClass = target && target.querySelector('.nav-classe');
+          if (viaKeyboard && firstClass) firstClass.focus({ preventScroll: true });
+        });
+        return;
+      }
+
       const btn = e.target.closest('[data-view], [data-niveau]');
       if (!btn) return;
       closeDrawer();
@@ -383,6 +413,7 @@ async function init() {
       // Panneau flottant : se referme après navigation
       if (!navPinned) document.documentElement.classList.remove('nav-open');
     });
+
   }
 
   // Logout
@@ -919,9 +950,11 @@ function openRailFlyout(btn, group) {
 
   document.body.appendChild(railFlyout);
   const rect = btn.getBoundingClientRect();
+  const railEl = btn.closest('.sidebar, .icon-rail');
+  const anchorRight = railEl ? railEl.getBoundingClientRect().right : rect.right;
   const top = Math.max(12, Math.min(rect.top, window.innerHeight - railFlyout.offsetHeight - 12));
   railFlyout.style.top = top + 'px';
-  railFlyout.style.left = (rect.right + 10) + 'px';
+  railFlyout.style.left = (anchorRight + 10) + 'px';
 
   // Le compte à rebours ne tourne que quand le pointeur a quitté flyout + icône
   railFlyout.addEventListener('mouseenter', clearFlyoutFade);
@@ -1070,7 +1103,8 @@ function setupIconRail() {
     if (
       railFlyout &&
       !e.target.closest('.rail-flyout') &&
-      !e.target.closest('[data-rail-niveau]')
+      !e.target.closest('[data-rail-niveau]') &&
+      !e.target.closest('[data-level]')
     ) {
       closeRailFlyout();
     }
