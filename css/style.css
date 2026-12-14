@@ -172,6 +172,23 @@ body {
   color: var(--accent);
 }
 
+/* ---------- Icônes Lucide inline ---------- */
+.icon {
+  display: inline-block;
+  flex-shrink: 0;
+  vertical-align: -0.125em;
+  pointer-events: none;
+}
+
+.btn .icon {
+  margin-right: 5px;
+}
+
+.btn .icon:last-child:not(:first-child) {
+  margin-right: 0;
+  margin-left: 2px;
+}
+
 /* ---------- Bouton thème (clair/sombre) ---------- */
 .theme-toggle {
   display: inline-flex;
@@ -1013,6 +1030,21 @@ h3 {
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out);
 }
 
+.report-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+}
+
+.report-item .icon {
+  color: var(--ink-3);
+}
+
+.report-item:hover .icon {
+  color: var(--ink-1);
+}
+
 .year-option:hover,
 .report-item:hover {
   background: var(--surface-sunken);
@@ -1144,7 +1176,10 @@ h3 {
 }
 
 .btn-logout {
-  display: block;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
   width: 100%;
   background: transparent;
   border: 1px solid var(--border-mid);
@@ -1155,6 +1190,12 @@ h3 {
   color: var(--ink-2);
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out),
               border-color 0.16s var(--ease-out);
+}
+
+.btn-logout-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .btn-logout:hover {
@@ -1322,9 +1363,8 @@ h3 {
   gap: 0;
 }
 
-.sidebar.collapsed .btn-logout::before {
-  content: '🚪';
-  font-size: 15px;
+.sidebar.collapsed .btn-logout-label {
+  display: none;
 }
 }
 
@@ -2013,6 +2053,12 @@ h3 {
 }
 
 .th-bulk-yes {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+}
+
+.th-bulk-yes {
   background: var(--accent);
   color: var(--ink-inverse);
 }
@@ -2110,6 +2156,9 @@ tr:hover .col-actions .drag-handle {
 }
 
 .drag-handle {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   cursor: grab;
   font-size: 14px;
   color: var(--ink-3);
@@ -2175,6 +2224,9 @@ tr:hover .col-actions .drag-handle {
 
 /* ---------- Corbeille ---------- */
 .btn-restore {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   border: none;
   border-radius: var(--radius-full);
   padding: 5px 12px;
@@ -2293,10 +2345,14 @@ tr:hover .col-actions .drag-handle {
 }
 
 .search-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
   background: transparent;
   border: none;
   color: var(--ink-3);
   font-size: 13px;
+  line-height: 1;
   padding: 4px 6px;
   border-radius: var(--radius-full);
 }

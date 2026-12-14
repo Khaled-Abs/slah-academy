@@ -24,8 +24,8 @@ function renderSidebar(activeNiveau, activeClasse, view) {
   const step = () => ` style="--i:${i++}"`;
 
   let html = `<div class="nav-section"${step()}>Vue d\u2019ensemble</div>`;
-  html += `<button${step()} class="nav-item ${activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard"${activeView === 'dashboard' ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">📊</span>Tableau de bord</button>`;
-  html += `<button${step()} class="nav-item ${activeView === 'corbeille' ? 'active' : ''}" data-view="corbeille"${activeView === 'corbeille' ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">🗑️</span>Corbeille</button>`;
+  html += `<button${step()} class="nav-item ${activeView === 'dashboard' ? 'active' : ''}" data-view="dashboard"${activeView === 'dashboard' ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon('layout-dashboard', { size: 16 })}</span>Tableau de bord</button>`;
+  html += `<button${step()} class="nav-item ${activeView === 'corbeille' ? 'active' : ''}" data-view="corbeille"${activeView === 'corbeille' ? ' aria-current="page"' : ''}><span class="nav-icon" aria-hidden="true">${icon('trash-2', { size: 16 })}</span>Corbeille</button>`;
   html += `<div class="nav-divider"${step()}></div>`;
   html += `<div class="nav-section"${step()}>Niveaux</div>`;
 
@@ -35,8 +35,8 @@ function renderSidebar(activeNiveau, activeClasse, view) {
     // Groupe niveau + classes : en barre réduite, un clic sur le monogramme
     // déplie les noms de classes juste en dessous.
     html += `<div class="nav-group${levelActive ? ' expanded' : ''}">`;
-    html += `<button${step()} type="button" class="nav-item nav-level-btn${levelActive ? ' active' : ''}" data-level="${esc(group.niveau)}" aria-label="Voir les classes — ${esc(group.niveau)}" title="Voir les classes — ${esc(group.niveau)}">${esc(mono)}<span class="nav-level-caret" aria-hidden="true">›</span></button>`;
-    html += `<div class="nav-level"${step()}>📁 ${esc(group.niveau)}</div>`;
+    html += `<button${step()} type="button" class="nav-item nav-level-btn${levelActive ? ' active' : ''}" data-level="${esc(group.niveau)}" aria-label="Voir les classes — ${esc(group.niveau)}" title="Voir les classes — ${esc(group.niveau)}">${esc(mono)}<span class="nav-level-caret" aria-hidden="true">${icon('chevron-right', { size: 11, strokeWidth: 2 })}</span></button>`;
+    html += `<div class="nav-level"${step()}>${icon('folder', { size: 12 })} ${esc(group.niveau)}</div>`;
     group.classes.forEach((classe) => {
       const active = activeView === 'classe' && activeNiveau === group.niveau && activeClasse === classe;
       html += `<button${step()} class="nav-item nav-classe ${active ? 'active' : ''}" data-niveau="${esc(group.niveau)}" data-classe="${esc(classe)}" title="${esc(group.niveau)} — ${esc(classe)}"${active ? ' aria-current="page"' : ''}>${esc(classe)}</button>`;
@@ -83,13 +83,13 @@ function renderEmptyState(container, message, isSuccess = false) {
   container.innerHTML = `<div class="empty-state${isSuccess ? ' success' : ''}">${esc(message)}</div>`;
 }
 
-const NOTE_SVG = '<svg viewBox="0 0 24 24" width="11" height="11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6"/></svg>';
+const NOTE_SVG = icon('file-text', { size: 11, strokeWidth: 2 });
 
 function buildAlertTable(rows, kind) {
   let emptyMsg;
   if (kind === 'partial') emptyMsg = '<div class="empty-state">Aucun paiement partiel en attente.</div>';
   else if (kind === 'risk') emptyMsg = '<div class="empty-state">Aucun élève à surveiller — tout est en ordre.</div>';
-  else emptyMsg = '<div class="empty-state success">✓ Aucun retard de paiement détecté.</div>';
+  else emptyMsg = `<div class="empty-state success">${icon('circle-check', { size: 14 })} Aucun retard de paiement détecté.</div>`;
   if (!rows.length) return emptyMsg;
   let html = `<div class="table-wrap"><table class="student-table dashboard-table">
       <thead><tr><th>Niveau</th><th>Classe</th><th>Élève</th><th>Contact</th><th>Mois</th><th>Action</th></tr></thead>
@@ -101,7 +101,7 @@ function buildAlertTable(rows, kind) {
     const chipCls = kind === 'partial' ? 'chip-mois chip-partiel' : 'chip-mois';
     const chips = mois.map((m) => `<span class="${chipCls}">${esc(moisLabel(m))}</span>`).join('');
     const wa = s.computed.whatsapp
-      ? `<a class="btn-icon btn-wa" href="${esc(s.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">💬</a>`
+      ? `<a class="btn-icon btn-wa" href="${esc(s.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">${icon('message-circle', { size: 15 })}</a>`
       : '';
     const noteHtml = s.note ? `<span class="cell-note">${NOTE_SVG}<span>${esc(s.note)}</span></span>` : '';
     html += `<tr data-niveau="${esc(s.niveau)}" data-classe="${esc(s.classe)}" data-student-id="${esc(s.id)}">
@@ -131,9 +131,9 @@ function renderDashboard(data, stats) {
         <p class="subtitle">Suivi des paiements — SLAH Academy</p>
       </div>
       <div class="dash-actions">
-        <a class="btn btn-ghost" href="calendar.html" target="_blank" rel="noopener">📅 Calendrier</a>
+        <a class="btn btn-ghost" href="calendar.html" target="_blank" rel="noopener">${icon('calendar-days', { size: 15 })} Calendrier</a>
         <span class="year-wrap">
-          <button type="button" class="btn btn-ghost" id="yearPill" aria-expanded="false" aria-controls="yearMenu" aria-haspopup="true">🎓 ${esc(ANNEE)} ▾</button>
+          <button type="button" class="btn btn-ghost" id="yearPill" aria-expanded="false" aria-controls="yearMenu" aria-haspopup="true">${icon('graduation-cap', { size: 15 })} ${esc(ANNEE)} ${icon('chevron-down', { size: 13 })}</button>
           <div class="year-menu" id="yearMenu" hidden></div>
         </span>
       </div>
@@ -141,49 +141,49 @@ function renderDashboard(data, stats) {
 
     <section class="stats-grid dash-stats">
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-accent" aria-hidden="true">👥</span><span class="stat-label">Élèves inscrits</span></div>
+        <div class="stat-top"><span class="stat-icon ic-accent" aria-hidden="true">${icon('users', { size: 19 })}</span><span class="stat-label">Élèves inscrits</span></div>
         <div class="stat-value">${stats.totalStudents}</div>
         <div class="stat-foot">Saison ${esc(ANNEE)}</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-retard" aria-hidden="true">⚠️</span><span class="stat-label">En retard</span></div>
+        <div class="stat-top"><span class="stat-icon ic-retard" aria-hidden="true">${icon('triangle-alert', { size: 19 })}</span><span class="stat-label">En retard</span></div>
         <div class="stat-value${lateStudents.length ? ' val-retard' : ''}">${lateStudents.length}</div>
-        <div class="stat-foot">${lateStudents.length ? '2 mois impayés consécutifs' : 'Aucun retard 🎉'}</div>
+        <div class="stat-foot">${lateStudents.length ? '2 mois impayés consécutifs' : 'Aucun retard'}</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-warn" aria-hidden="true">👁️</span><span class="stat-label">À risque</span></div>
+        <div class="stat-top"><span class="stat-icon ic-warn" aria-hidden="true">${icon('eye', { size: 19 })}</span><span class="stat-label">À risque</span></div>
         <div class="stat-value${riskStudents.length ? ' val-warn' : ''}">${riskStudents.length}</div>
         <div class="stat-foot">${riskStudents.length ? '1 mois impayé · à surveiller' : 'Tout est en ordre'}</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-violet" aria-hidden="true">💰</span><span class="stat-label">Paiements partiels</span></div>
+        <div class="stat-top"><span class="stat-icon ic-violet" aria-hidden="true">${icon('wallet', { size: 19 })}</span><span class="stat-label">Paiements partiels</span></div>
         <div class="stat-value${partialStudents.length ? ' val-violet' : ''}">${partialStudents.length}</div>
         <div class="stat-foot">élèves concernés</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-month" aria-hidden="true">🗓️</span><span class="stat-label">Mois en cours</span></div>
+        <div class="stat-top"><span class="stat-icon ic-month" aria-hidden="true">${icon('calendar', { size: 19 })}</span><span class="stat-label">Mois en cours</span></div>
         <div class="stat-value val-mois">${esc(moisLabel(moisCourant))}</div>
         <div class="stat-foot">Mois scolaire actuel</div>
       </div>
       <div class="card stat-card">
-        <div class="stat-top"><span class="stat-icon ic-paye" aria-hidden="true">🎯</span><span class="stat-label">Ponctualité</span></div>
+        <div class="stat-top"><span class="stat-icon ic-paye" aria-hidden="true">${icon('target', { size: 19 })}</span><span class="stat-label">Ponctualité</span></div>
         <div class="stat-value val-paye">${stats.onTimeRate}%</div>
         <div class="stat-foot">${stats.paidThisMonth}/${stats.totalStudents} payés · dernier mois saisi</div>
       </div>
     </section>
 
     <section class="card table-card">
-      <div class="table-card-title"><span aria-hidden="true">⚠️</span> Élèves en retard de paiement<span class="${badgeFor(lateStudents.length, 'late')}">${lateStudents.length}</span></div>
+      <div class="table-card-title">${icon('triangle-alert', { size: 15 })} Élèves en retard de paiement<span class="${badgeFor(lateStudents.length, 'late')}">${lateStudents.length}</span></div>
       ${buildAlertTable(lateStudents, 'late')}
     </section>
 
     <section class="card table-card">
-      <div class="table-card-title"><span aria-hidden="true">👁️</span> Élèves à surveiller<span class="${badgeFor(riskStudents.length, 'risk')}">${riskStudents.length}</span></div>
+      <div class="table-card-title">${icon('eye', { size: 15 })} Élèves à surveiller<span class="${badgeFor(riskStudents.length, 'risk')}">${riskStudents.length}</span></div>
       ${buildAlertTable(riskStudents, 'risk')}
     </section>
 
     <section class="card table-card">
-      <div class="table-card-title"><span aria-hidden="true">💰</span> Paiements partiels<span class="${badgeFor(partialStudents.length, 'partial')}">${partialStudents.length}</span></div>
+      <div class="table-card-title">${icon('wallet', { size: 15 })} Paiements partiels<span class="${badgeFor(partialStudents.length, 'partial')}">${partialStudents.length}</span></div>
       ${buildAlertTable(partialStudents, 'partial')}
     </section>`;
 
@@ -225,7 +225,7 @@ function renderClasseView(niveau, classe, students, highlightId) {
     + '<th>Contact</th>'
     + '<th class="col-wa">WhatsApp</th>';
   MOIS_ORDER.forEach((mois) => {
-    thead += `<th><span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">✓</button></th>`;
+    thead += `<th><span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">${icon('check', { size: 11, strokeWidth: 2.4 })}</button></th>`;
   });
   thead += '<th>Note</th><th>Payés</th><th>Retard</th><th class="col-actions">Actions</th></tr></thead>';
 
@@ -238,13 +238,13 @@ function renderClasseView(niveau, classe, students, highlightId) {
       <div class="header-actions">
         <button class="btn btn-ghost" id="btnBackDashboard">Tableau de bord</button>
         <span class="report-wrap">
-          <button type="button" class="btn btn-ghost" id="btnReport" aria-expanded="false" aria-controls="reportMenu" aria-haspopup="true">📄 Rapport ▾</button>
+          <button type="button" class="btn btn-ghost" id="btnReport" aria-expanded="false" aria-controls="reportMenu" aria-haspopup="true">${icon('file-text', { size: 15 })} Rapport ${icon('chevron-down', { size: 13 })}</button>
           <div class="report-menu" id="reportMenu" hidden>
-            <button type="button" class="report-item" data-report-action="print">🖨️ Imprimer</button>
-            <button type="button" class="report-item" data-report-action="csv">📥 Exporter CSV</button>
+            <button type="button" class="report-item" data-report-action="print">${icon('printer', { size: 15 })} Imprimer</button>
+            <button type="button" class="report-item" data-report-action="csv">${icon('download', { size: 15 })} Exporter CSV</button>
           </div>
         </span>
-        <button class="btn btn-primary" id="btnAddStudent" aria-expanded="false" aria-controls="addPanel">+ Ajouter un élève</button>
+        <button class="btn btn-primary" id="btnAddStudent" aria-expanded="false" aria-controls="addPanel">${icon('plus', { size: 15, strokeWidth: 2 })} Ajouter un élève</button>
       </div>
     </header>
 
@@ -252,9 +252,9 @@ function renderClasseView(niveau, classe, students, highlightId) {
     <div id="summaryBar" class="summary-bar"></div>
 
     <div class="search-bar">
-      <span class="search-icon" aria-hidden="true"><svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg></span>
+      <span class="search-icon" aria-hidden="true">${icon('search', { size: 15, strokeWidth: 2 })}</span>
       <input type="search" id="studentSearch" placeholder="Rechercher un élève…" autocomplete="off" aria-label="Rechercher un élève">
-      <button type="button" class="search-clear" id="searchClear" aria-label="Effacer la recherche" hidden>✕</button>
+      <button type="button" class="search-clear" id="searchClear" aria-label="Effacer la recherche" hidden>${icon('x', { size: 14, strokeWidth: 2 })}</button>
       <span class="search-hint" id="searchHint" role="status" aria-live="polite"></span>
     </div>
 
@@ -297,7 +297,7 @@ function renderStudentRow(student) {
     : (student.computed.moisPayes < 5 ? 'payes-warn' : 'payes-default');
 
   const wa = student.computed.whatsapp
-    ? `<a class="btn-icon btn-wa" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">💬</a>`
+    ? `<a class="btn-icon btn-wa" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">${icon('message-circle', { size: 15 })}</a>`
     : '';
 
   let cells = `<td class="col-num">${student.numero || ''}</td>`;
@@ -316,8 +316,8 @@ function renderStudentRow(student) {
 
   cells += `<td class="col-note"><span class="editable-cell" data-field="note" tabindex="0" role="button" aria-label="${esc(noteLabel)}" title="${esc(student.note || 'Cliquez pour ajouter une note')}">${esc(student.note || '')}</span></td>`;
   cells += `<td class="col-payes"><span class="payes-count ${payesClass}">${student.computed.moisPayes}/10</span></td>`;
-  cells += `<td class="col-retard${student.computed.hasRetard ? ' has-retard' : ''}">${student.computed.hasRetard ? '<span class="retard-flag" role="img" aria-label="En retard">⚠️</span>' : ''}</td>`;
-  cells += `<td class="col-actions"><button type="button" class="btn-icon btn-allpaid" aria-label="Tout marquer payé — ${esc(student.nomComplet)}" title="Tout marquer payé">✅</button><button type="button" class="btn-icon btn-delete" aria-label="Mettre ${esc(student.nomComplet)} à la corbeille" title="Mettre à la corbeille">🗑️</button><button type="button" class="drag-handle" aria-label="Réordonner ${esc(student.nomComplet)} — flèches haut et bas" title="Réordonner (flèches haut/bas)">↕️</button></td>`;
+  cells += `<td class="col-retard${student.computed.hasRetard ? ' has-retard' : ''}">${student.computed.hasRetard ? `<span class="retard-flag" role="img" aria-label="En retard">${icon('triangle-alert', { size: 13 })}</span>` : ''}</td>`;
+  cells += `<td class="col-actions"><button type="button" class="btn-icon btn-allpaid" aria-label="Tout marquer payé — ${esc(student.nomComplet)}" title="Tout marquer payé">${icon('check-check', { size: 15 })}</button><button type="button" class="btn-icon btn-delete" aria-label="Mettre ${esc(student.nomComplet)} à la corbeille" title="Mettre à la corbeille">${icon('trash-2', { size: 15 })}</button><button type="button" class="drag-handle" aria-label="Réordonner ${esc(student.nomComplet)} — flèches haut et bas" title="Réordonner (flèches haut/bas)">${icon('grip-vertical', { size: 15 })}</button></td>`;
 
   tr.innerHTML = cells;
   return tr;
@@ -352,12 +352,12 @@ function updateRowCell(row, student) {
   const retardCell = row.querySelector('.col-retard');
   if (retardCell) {
     retardCell.classList.toggle('has-retard', student.computed.hasRetard);
-    retardCell.innerHTML = student.computed.hasRetard ? '<span class="retard-flag">⚠️</span>' : '';
+    retardCell.innerHTML = student.computed.hasRetard ? `<span class="retard-flag">${icon('triangle-alert', { size: 13 })}</span>` : '';
   }
   const waCell = row.querySelector('.col-wa');
   if (waCell) {
     waCell.innerHTML = student.computed.whatsapp
-      ? `<a class="btn-icon" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">💬</a>`
+      ? `<a class="btn-icon" href="${esc(student.computed.whatsapp)}" target="_blank" rel="noopener" aria-label="Ouvrir WhatsApp" title="WhatsApp">${icon('message-circle', { size: 15 })}</a>`
       : '';
   }
   row.classList.toggle('row-retard', student.computed.hasRetard);
@@ -429,8 +429,8 @@ function renderEmptyTable() {
 /* ---------- Corbeille ---------- */
 
 function corbeilleActionsHtml() {
-  return `<button type="button" class="btn-restore">↩ Restaurer</button>
-    <button type="button" class="btn-icon btn-permadelete" aria-label="Supprimer définitivement" title="Supprimer définitivement">🗑️</button>`;
+  return `<button type="button" class="btn-restore">${icon('rotate-ccw', { size: 14 })} Restaurer</button>
+    <button type="button" class="btn-icon btn-permadelete" aria-label="Supprimer définitivement" title="Supprimer définitivement">${icon('trash-2', { size: 15 })}</button>`;
 }
 
 function renderCorbeilleView(deletedStudents) {
@@ -444,7 +444,7 @@ function renderCorbeilleView(deletedStudents) {
 
   let tableHtml;
   if (!count) {
-    tableHtml = '<div class="empty-state success">✓ La corbeille est vide.</div>';
+    tableHtml = `<div class="empty-state success">${icon('circle-check', { size: 14 })} La corbeille est vide.</div>`;
   } else {
     const rows = deletedStudents.map((s) => {
       const dateStr = s.deleted_at
@@ -473,7 +473,7 @@ function renderCorbeilleView(deletedStudents) {
       </div>
     </header>
     <section class="card table-card">
-      <div class="table-card-title"><span aria-hidden="true">🗑️</span> Élèves supprimés<span class="count-badge count-zero">${count}</span></div>
+      <div class="table-card-title">${icon('trash-2', { size: 15 })} Élèves supprimés<span class="count-badge count-zero">${count}</span></div>
       ${tableHtml}
     </section>`;
 }

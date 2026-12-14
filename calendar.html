@@ -7,7 +7,7 @@
   <meta name="description" content="SLAH Academy — calendrier des séances hebdomadaires.">
   <meta name="theme-color" content="#FBF9F2">
   <script>try{if(localStorage.getItem('slah_theme')==='dark'){document.documentElement.classList.add('dark-mode');var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content='#121820'}}catch(e){}</script>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=18">
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css" rel="stylesheet" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -100,6 +100,8 @@
                   transform 160ms var(--ease-out);
     }
     .back-link:hover { background: var(--surface-sunken); color: var(--ink-1); transform: translateY(-1px); }
+    .back-icon { display: inline-flex; align-items: center; }
+    .back-icon svg { display: block; }
     .add-event-form {
       display: flex;
       gap: 10px;
@@ -477,7 +479,7 @@
   <div class="topbar">
     <div class="topbar-left">
       <button type="button" id="themeToggle" class="theme-toggle" aria-label="Basculer clair/sombre"></button>
-      <a class="back-link" href="app.html">← Tableau de bord</a>
+      <a class="back-link" href="app.html"><span class="back-icon" aria-hidden="true"></span>Tableau de bord</a>
     </div>
     <div class="add-event-form">
       <input type="text" id="quickTitle" placeholder="Titre de la séance (aujourd'hui)…" aria-label="Titre de la séance à ajouter aujourd'hui" />
@@ -511,6 +513,7 @@
   <script src="js/auth.js"></script>
   <script src="js/compute.js"></script>
   <script src="js/db.js"></script>
+  <script src="js/icons.js?v=18"></script>
   <script>
     let calendar = null;
     let editingId = null;
@@ -798,8 +801,10 @@
     (function () {
       const btn = document.getElementById('themeToggle');
       if (!btn) return;
-      const MOON = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>';
-      const SUN = '<svg xmlns="http://www.w3.org/2000/svg" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>';
+      const MOON = icon('moon', { size: 15, strokeWidth: 2 });
+      const SUN = icon('sun', { size: 15, strokeWidth: 2 });
+      const backIcon = document.querySelector('.back-icon');
+      if (backIcon) backIcon.innerHTML = icon('arrow-left', { size: 15, strokeWidth: 2 });
       const isDark = () => document.documentElement.classList.contains('dark-mode');
       const paint = () => {
         btn.innerHTML = isDark() ? SUN : MOON;

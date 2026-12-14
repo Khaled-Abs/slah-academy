@@ -315,7 +315,7 @@ function buildPrintReport() {
     .forEach((s) => {
       let cells = `<td class="p-num">${s.numero || ''}</td><td class="p-nom">${esc(s.nomComplet)}${s.note ? `<span class="p-note">${esc(s.note)}</span>` : ''}</td><td>${esc(s.contactParent || '')}</td>`;
       MOIS_ORDER.forEach((m) => { cells += `<td class="p-mois">${statutGlyph(s.paiements[m])}</td>`; });
-      cells += `<td class="p-payes">${s.computed.moisPayes}/10</td><td class="p-retard">${s.computed.hasRetard ? '⚠' : ''}</td>`;
+      cells += `<td class="p-payes">${s.computed.moisPayes}/10</td><td class="p-retard">${s.computed.hasRetard ? icon('triangle-alert', { size: 12, strokeWidth: 2.2 }) : ''}</td>`;
       rows += `<tr>${cells}</tr>`;
     });
 
@@ -749,7 +749,7 @@ async function markStudentAllPaid(studentId) {
 
 function restoreMonthTh(th, mois) {
   delete th.dataset.confirming;
-  th.innerHTML = `<span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">✓</button>`;
+  th.innerHTML = `<span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">${icon('check', { size: 11, strokeWidth: 2.4 })}</button>`;
 }
 
 function beginMonthBulk(btn) {
@@ -761,7 +761,7 @@ function beginMonthBulk(btn) {
     return;
   }
   th.dataset.confirming = '1';
-  th.innerHTML = `<button type="button" class="th-bulk-yes">Tout ✓</button><button type="button" class="th-bulk-no">Non</button>`;
+  th.innerHTML = `<button type="button" class="th-bulk-yes" aria-label="Tout marquer payé — ${esc(moisLabel(mois))}">${icon('check', { size: 12, strokeWidth: 2.4 })} Tout</button><button type="button" class="th-bulk-no" aria-label="Non — annuler">Non</button>`;
   th.querySelector('.th-bulk-yes').addEventListener('click', () => doMonthBulk(mois, th));
   th.querySelector('.th-bulk-no').addEventListener('click', () => restoreMonthTh(th, mois));
 }
