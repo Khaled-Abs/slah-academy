@@ -221,18 +221,18 @@ function renderClasseView(niveau, classe, students, highlightId) {
 
   let thead = '<thead><tr>'
     + '<th class="col-num">#</th>'
-    + '<th>Nom complet</th>'
-    + '<th>Contact</th>'
+    + '<th class="col-nom">Nom complet</th>'
+    + '<th class="col-contact">Contact</th>'
     + '<th class="col-wa">WhatsApp</th>';
   MOIS_ORDER.forEach((mois) => {
-    thead += `<th><span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">${icon('check', { size: 11, strokeWidth: 2.4 })}</button></th>`;
+    thead += `<th class="col-mois"><span>${esc(MOIS_COURTS[mois])}</span><button type="button" class="th-mark" data-mois="${mois}" title="Classe entière « payé » en ${esc(moisLabel(mois))}" aria-label="Marquer toute la classe payée en ${esc(moisLabel(mois))}">${icon('check', { size: 11, strokeWidth: 2.4 })}</button></th>`;
   });
-  thead += '<th>Note</th><th>Payés</th><th>Retard</th><th class="col-actions">Actions</th></tr></thead>';
+  thead += '<th class="col-note">Note</th><th class="col-payes">Payés</th><th class="col-retard">Retard</th><th class="col-actions">Actions</th></tr></thead>';
 
   main.innerHTML = `
     <header class="page-header">
       <div>
-        <h1>${esc(niveau)} — ${esc(classe)}</h1>
+        <h1>${esc(niveau)}\u00A0— ${esc(classe)}</h1>
         <p class="subtitle">${students.length} élèves · Année ${esc(ANNEE)}</p>
       </div>
       <div class="header-actions">

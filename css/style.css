@@ -180,13 +180,10 @@ body {
   pointer-events: none;
 }
 
+/* Les icônes sont espacées par le gap du bouton, pas par une marge :
+   les hauteurs restent identiques avec ou sans icône. */
 .btn .icon {
-  margin-right: 5px;
-}
-
-.btn .icon:last-child:not(:first-child) {
-  margin-right: 0;
-  margin-left: 2px;
+  margin: 0;
 }
 
 /* ---------- Bouton thème (clair/sombre) ---------- */
@@ -281,7 +278,11 @@ h3 {
 
 /* ---------- Buttons ---------- */
 .btn {
-  border: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  border: 1px solid transparent;
   border-radius: var(--radius-full);
   padding: 9px 18px;
   font-weight: 600;
@@ -289,7 +290,8 @@ h3 {
   line-height: 1.2;
   white-space: nowrap;
   transition: background-color 0.16s var(--ease-out), color 0.16s var(--ease-out),
-              box-shadow 0.16s var(--ease-out), transform 0.16s var(--ease-out);
+              box-shadow 0.16s var(--ease-out), transform 0.16s var(--ease-out),
+              border-color 0.16s var(--ease-out);
 }
 
 .btn:disabled {
@@ -322,7 +324,7 @@ h3 {
 }
 
 .btn-block {
-  display: block;
+  display: flex;
   width: 100%;
 }
 
@@ -578,7 +580,7 @@ h3 {
 
 .login-card .btn-block {
   margin-top: 2px;
-  padding: 12px 18px;
+  padding: 11px 18px;
 }
 
 .login-error {
@@ -1491,7 +1493,9 @@ h3 {
   grid-template-columns: repeat(3, minmax(0, 1fr));
 }
 
-@media (min-width: 1500px) {
+/* 6 × 1 seulement quand chaque carte peut contenir « Paiements partiels »
+   sur une ligne et « Décembre » sans déborder (≈ 1800px). */
+@media (min-width: 1800px) {
   .stats-grid.dash-stats {
     grid-template-columns: repeat(6, minmax(0, 1fr));
   }
@@ -1574,7 +1578,8 @@ h3 {
 /* ---------- Summary bar (classe) ---------- */
 .summary-bar {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  /* Quatre colonnes explicites : auto-fit produisait des rangées 3 + 1. */
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: var(--radius-xl);
@@ -1632,6 +1637,42 @@ h3 {
 .summary-impayes .summary-value { color: var(--coral); }
 .summary-retard .summary-value  { color: var(--coral); }
 .summary-mois .summary-value    { color: var(--accent); }
+
+/* En dessous de 1200px, 2 × 2 est plus lisible qu'une rangée 3 + 1
+   et laisse assez de largeur au mot « Décembre ». */
+@media (max-width: 1200px) {
+  .summary-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .summary-item + .summary-item {
+    border-left: none;
+  }
+
+  .summary-item:nth-child(even) {
+    border-left: 1px solid var(--border);
+  }
+
+  .summary-item:nth-child(n + 3) {
+    border-top: 1px solid var(--border);
+  }
+
+  .summary-mois .summary-value {
+    font-size: 24px;
+  }
+}
+
+/* Sous 480px, « Décembre » ne tient plus dans la moitié de la barre :
+   la valeur se met à l'échelle et les cartes se resserrent légèrement. */
+@media (max-width: 480px) {
+  .summary-item {
+    padding: clamp(14px, 4vw, 20px);
+  }
+
+  .summary-mois .summary-value {
+    font-size: clamp(18px, 6vw, 24px);
+  }
+}
 
 /* ---------- Tables ---------- */
 .table-card {
@@ -1696,26 +1737,30 @@ h3 {
   z-index: 2;
   height: 40px;
   background: var(--surface-sunken);
-  text-align: center;
+  text-align: left;
   font-size: 10px;
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.08em;
   color: var(--ink-3);
-  padding: 8px 4px;
+  /* Même retrait horizontal que les cellules (6px) pour que les libellés
+     partagent exactement l'axe de leur contenu. */
+  padding: 8px 6px;
   border-bottom: 2px solid var(--border);
   white-space: nowrap;
 }
 
+/* L'en-tête reprend l'alignement de sa colonne, pas un alignement global. */
 .student-table th.col-num,
-.student-table th.col-nom,
-.student-table th.col-contact,
 .student-table th.col-wa,
-.student-table th.col-note,
+.student-table th.col-mois,
 .student-table th.col-payes,
-.student-table th.col-retard,
+.student-table th.col-retard {
+  text-align: center;
+}
+
 .student-table th.col-actions {
-  text-align: left;
+  text-align: right;
 }
 
 .student-table td {
@@ -1845,7 +1890,6 @@ h3 {
 
 .col-mois {
   text-align: center;
-  padding: 4px;
 }
 
 .col-payes,
@@ -1854,9 +1898,14 @@ h3 {
 }
 
 .col-actions {
-  width: 104px;
+  width: 110px;
   text-align: right;
   white-space: nowrap;
+}
+
+/* Les trois contrôles avaient 0px d'écart et se touchaient. */
+.col-actions > * + * {
+  margin-left: 4px;
 }
 
 /* ---------- Editable cells ---------- */
@@ -1927,54 +1976,6 @@ h3 {
 .cell-note span {
   overflow: hidden;
   text-overflow: ellipsis;
-}
-
-/* ---------- Editable cells ---------- */
-.editable-cell {
-  display: inline-block;
-  border-bottom: 2px dashed transparent;
-  border-radius: var(--radius-full);
-  padding: 2px 8px;
-  margin: -2px -8px;
-  cursor: text;
-  min-width: 24px;
-  transition: border-color 0.16s var(--ease-out), background-color 0.16s var(--ease-out);
-}
-
-.editable-cell:hover {
-  border-bottom: 2px dashed var(--border-mid);
-  background: var(--surface-sunken);
-}
-
-/* La cellule est focusable au clavier : anneau dessiné vers l'intérieur
-   pour ne pas être rogné par le défilement du tableau */
-.editable-cell:focus-visible {
-  outline-offset: -2px;
-  background: var(--accent-soft);
-  border-radius: var(--radius-xs);
-  border-bottom-color: var(--accent);
-}
-
-.editable-cell.editing {
-  background: var(--accent-soft);
-  box-shadow: inset 0 0 0 2px var(--accent);
-  border-bottom-color: transparent;
-  outline: 2px solid var(--accent);
-  outline-offset: -2px;
-}
-
-.col-note .editable-cell {
-  max-width: 130px;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  font-size: 12px;
-  color: var(--ink-2);
-}
-
-.col-note .editable-cell:empty::before {
-  content: '—';
-  color: var(--ink-3);
 }
 
 /* ---------- Statut chips ---------- */
@@ -2148,11 +2149,23 @@ h3 {
 .col-actions .btn-icon,
 .col-actions .drag-handle {
   opacity: 0;
+  transition: opacity 0.16s var(--ease-out), background-color 0.16s var(--ease-out),
+              color 0.16s var(--ease-out);
 }
 
 tr:hover .col-actions .btn-icon,
-tr:hover .col-actions .drag-handle {
+tr:hover .col-actions .drag-handle,
+tr:focus-within .col-actions .btn-icon,
+tr:focus-within .col-actions .drag-handle {
   opacity: 1;
+}
+
+/* Sur écran tactile il n'y a pas de survol : les actions restent visibles. */
+@media (hover: none), (pointer: coarse) {
+  .col-actions .btn-icon,
+  .col-actions .drag-handle {
+    opacity: 1;
+  }
 }
 
 .drag-handle {
@@ -2594,6 +2607,16 @@ tr:hover .col-actions .drag-handle {
   .header-actions,
   .dash-actions {
     flex-wrap: wrap;
+  }
+}
+
+/* À 1201–1400px, le titre à 38px ne tient pas à côté des trois actions.
+   34px le garde sur une ligne dès ~1270px ; en dessous, l'espace insécable
+   du titre fait couper après le tiret, jamais avant. */
+@media (min-width: 1201px) and (max-width: 1400px) {
+  .page-header h1,
+  .dash-title h1 {
+    font-size: 34px;
   }
 }
 
