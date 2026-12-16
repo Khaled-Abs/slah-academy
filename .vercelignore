@@ -5,6 +5,9 @@
 slah-academy-spec.md
 slah-platform-redesign-prompt.md
 
+# Database schema reference — not part of the shipped app
+schema.sql
+
 # Local deployment helper
 deploy.ps1
 

@@ -16,6 +16,7 @@ slah-academy/
 │   ├── render.js         ← rendu DOM
 │   └── app.js            ← point d'entrée + navigation
 ├── config.local.js       ← configuration locale (JAMAIS committée)
+├── schema.sql            ← schéma DB complet (tables + RLS), référence
 ├── .env.example
 ├── vercel.json
 └── README.md
@@ -33,82 +34,15 @@ cd slah-academy
 ### 2. Créer le projet Supabase et les tables
 
 1. Créez un projet sur [supabase.com](https://supabase.com).
-2. Ouvrez l'éditeur SQL (SQL Editor) et exécutez les deux scripts suivants.
+2. Ouvrez l'éditeur SQL (SQL Editor) et exécutez **[`schema.sql`](schema.sql)** — il contient les 3 tables (`students`, `paiements`, `sessions`), leurs contraintes et leurs politiques RLS. C'est le document qui fait foi.
 
-**Table `students` + RLS :**
-
-```sql
-create table students (
-  id uuid primary key default gen_random_uuid(),
-  created_at timestamptz default now(),
-  nom_complet text not null,
-  contact_parent text,
-  niveau text not null,
-  classe text not null,
-  annee_scolaire text not null default '2024-2025',
-  numero integer,
-  deleted_at timestamptz,
-  user_id uuid references auth.users(id) on delete cascade
-);
-
-alter table students enable row level security;
-
-create policy "Shared access for authenticated users"
-on students for all
-using (auth.role() = 'authenticated')
-with check (auth.role() = 'authenticated');
-
--- Mise à jour d'une base existante (fonction Corbeille) :
-alter table students add column if not exists deleted_at timestamptz;
-```
-
-**Table `paiements` + RLS :**
-
-```sql
-create table paiements (
-  id uuid primary key default gen_random_uuid(),
-  created_at timestamptz default now(),
-  student_id uuid references students(id) on delete cascade,
-  mois text not null check (mois in ('aout','septembre','octobre','novembre','decembre','janvier','fevrier','mars','avril','mai')),
-  statut text not null check (statut in ('paye','impaye','partiel')),
-  user_id uuid references auth.users(id) on delete cascade,
-  unique(student_id, mois)
-);
-
-alter table paiements enable row level security;
-
-create policy "Shared access for authenticated users"
-on paiements for all
-using (auth.role() = 'authenticated')
-with check (auth.role() = 'authenticated');
-```
-
-**Table `sessions` (calendrier) + RLS :**
-
-```sql
-create table if not exists sessions (
-  id uuid primary key default gen_random_uuid(),
-  created_at timestamptz default now(),
-  titre text not null,
-  debut timestamptz not null,
-  fin timestamptz,
-  couleur text,
-  user_id uuid references auth.users(id) on delete cascade
-);
-
-alter table sessions add column if not exists couleur text;
-
-alter table sessions enable row level security;
-
-create policy "Shared access for authenticated users"
-on sessions for all
-using (auth.role() = 'authenticated')
-with check (auth.role() = 'authenticated');
-```
+> ⚠️ Ne copiez pas le SQL de `slah-academy-spec.md` : il ne couvre que 2 tables et il manque les colonnes `note` et `deleted_at`.
 
 ### 3. Créer le compte enseignant
 
-Dans le tableau de bord Supabase : **Authentication → Users → Add user** et créez le compte email + mot de passe de l'enseignant. Ajoutez autant de comptes que nécessaire : ils partagent tous les mêmes données (élèves et paiements).
+Dans le tableau de bord Supabase : **Authentication → Users → Add user** et créez le compte email + mot de passe de l'enseignant.
+
+> ⚠️ **Un seul compte est opérationnel.** Les politiques RLS isolent les données par `user_id` : un second compte créé ici verra une base **vide** (aucun élève, aucun paiement), car aucune ligne ne lui appartient. Pour partager réellement les données entre plusieurs personnes, il faudrait une notion de « tenant »/établissement — ce qui n'existe pas encore dans l'application.
 
 ### 4. Configuration locale
 
@@ -167,10 +101,11 @@ Vercel déploie automatiquement à chaque push sur `main` (ou cliquez sur **Depl
 
 ## Sécurité
 
-- **RLS activé** sur les deux tables : seuls les comptes authentifiés accèdent aux données (partagées entre comptes), et personne d'autre — même avec une clé anon fuitée.
-- La clé `anon` n'est **jamais** commitée. `config.local.js`, `.env` et `.env.local` sont dans `.gitignore`.
+- **RLS activé sur les 3 tables** (`students`, `paiements`, `sessions`) : chaque ligne est attachée à un `user_id`, et la politique n'autorise que `auth.uid() = user_id`. Même avec une clé anon fuite, aucune donnée n'est lisible ni modifiable par un autre compte — ni par un visiteur non connecté.
+- La clé `anon` n'est **jamais** commitée. `config.local.js`, `.env` et `.env.local` sont dans `.gitignore`. (`config.local.js` n'est pas un secret : c'est la clé *publishable*, conçue pour être publique.)
 - Les erreurs Supabase brutes ne sont jamais affichées dans l'interface — elles sont traduites en messages français.
 - En cas de session expirée (réponse 401/403), redirection automatique vers `index.html`.
+- Le schéma complet est versionné dans [`schema.sql`](schema.sql).
 
 ## Utilisation (ajouter vos données)
 
