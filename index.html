@@ -8,15 +8,15 @@
   <meta name="theme-color" content="#FBF9F2">
   <script>try{if(localStorage.getItem('slah_theme')==='dark'){document.documentElement.classList.add('dark-mode');var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content='#121820'}}catch(e){}</script>
   <meta name="description" content="SLAH Academy — espace d'administration du suivi des paiements des élèves.">
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=19">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=22">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="css/style.css?v=19">
+  <link rel="stylesheet" href="css/style.css?v=22">
   <script src="config.local.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/auth.js"></script>
-  <script src="js/icons.js?v=19"></script>
+  <script src="js/icons.js?v=22"></script>
 </head>
 <body class="login-body">
   <h1 class="sr-only">Connexion — SLAH Academy</h1>
@@ -24,17 +24,59 @@
 
   <main class="login-shell">
     <aside class="login-aside" aria-hidden="true">
-      <div class="login-aside-inner">
-        <div class="login-mark">S</div>
-        <p class="login-kicker">Registre des paiements</p>
-        <p class="login-aside-title">SLAH<br>Academy</p>
-        <p class="login-aside-text">Le suivi des paiements de vos élèves, mois par mois. Un registre clair, à jour, sans cahier.</p>
-        <ul class="login-points">
-          <li>Suivi mensuel par classe et par élève</li>
-          <li>Retards et paiements partiels en un coup d’œil</li>
-          <li>Rapports imprimables et export CSV</li>
-        </ul>
-        <p class="login-aside-foot">Suivi des paiements · Administration</p>
+      <div class="login-cover">
+        <div class="login-cover-top">
+          <strong class="login-cover-logo">SLAH Academy</strong>
+          <span class="login-cover-sub">Espace administration</span>
+        </div>
+
+        <div class="login-cover-main">
+          <p class="login-kicker">Année scolaire 2025 — 2026</p>
+          <p class="login-aside-title">Registre <em>des paiements</em></p>
+          <p class="login-aside-text">Dix mois, toutes les classes, un seul registre. Chaque règlement se lit d’un coup d’œil.</p>
+        </div>
+
+        <div class="login-ledger">
+          <div class="login-ledger-head">
+            <strong>7ème Primaire — A</strong>
+            <span>2025 — 2026</span>
+          </div>
+          <div class="login-ledger-grid">
+            <div class="login-ledger-row login-ledger-labels">
+              <span>Élève</span><span>Aoû</span><span>Sep</span><span>Oct</span><span>Nov</span><span>Déc</span>
+            </div>
+            <div class="login-ledger-row">
+              <span class="login-ledger-name">Élève 1</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+            </div>
+            <div class="login-ledger-row">
+              <span class="login-ledger-name">Élève 2</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-partiel">~</span>
+              <span class="login-ledger-mark is-impaye">✗</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+            </div>
+            <div class="login-ledger-row">
+              <span class="login-ledger-name">Élève 3</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-partiel">~</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+              <span class="login-ledger-mark is-paye">✓</span>
+            </div>
+          </div>
+          <div class="login-ledger-foot">
+            <span><strong>13 / 15</strong> mois réglés</span>
+            <span>✓ payé · ~ partiel · ✗ retard</span>
+          </div>
+        </div>
+
+        <p class="login-aside-foot"><span>Tenu à jour, mois après mois</span><span>Administration</span></p>
       </div>
     </aside>
 

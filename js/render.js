@@ -112,11 +112,56 @@ function buildAlertTable(rows, kind) {
   return html + '</tbody></table></div>';
 }
 
+/* Horloge du tableau de bord — heure et date locales, mises à jour à la minute. */
+const DASH_WEEKDAY_FMT = new Intl.DateTimeFormat('fr-FR', { weekday: 'long' });
+const DASH_DATE_FMT = new Intl.DateTimeFormat('fr-FR', { day: 'numeric', month: 'long', year: 'numeric' });
+let dashClockTimer = null;
+
+function dashClockParts(now = new Date()) {
+  const pad = (n) => String(n).padStart(2, '0');
+  const isoDate = `${now.getFullYear()}-${pad(now.getMonth() + 1)}-${pad(now.getDate())}`;
+  const time = `${pad(now.getHours())}:${pad(now.getMinutes())}`;
+  return {
+    time,
+    weekday: DASH_WEEKDAY_FMT.format(now),
+    date: DASH_DATE_FMT.format(now),
+    datetime: `${isoDate}T${time}`,
+    isoDate
+  };
+}
+
+function startDashClock() {
+  if (dashClockTimer) clearTimeout(dashClockTimer);
+  const paint = () => {
+    const timeEl = document.getElementById('dashClockTime');
+    if (!timeEl) { dashClockTimer = null; return; }
+    const now = new Date();
+    const clock = dashClockParts(now);
+    timeEl.textContent = clock.time;
+    timeEl.dateTime = clock.datetime;
+    const weekdayEl = document.getElementById('dashClockWeekday');
+    if (weekdayEl) weekdayEl.textContent = clock.weekday;
+    const dateEl = document.getElementById('dashClockDate');
+    if (dateEl) {
+      dateEl.textContent = clock.date;
+      dateEl.dateTime = clock.isoDate;
+    }
+    // Se recale juste après le changement de minute (pas de dérive du timer).
+    dashClockTimer = setTimeout(paint, 60000 - (now.getSeconds() * 1000 + now.getMilliseconds()) + 100);
+  };
+  paint();
+}
+
+document.addEventListener('visibilitychange', () => {
+  if (!document.hidden && document.getElementById('dashClockTime')) startDashClock();
+});
+
 function renderDashboard(data, stats) {
   const main = document.getElementById('mainContent');
   if (!main) return;
 
   const moisCourant = moisCourantKey();
+  const clock = dashClockParts();
   const { lateStudents, riskStudents, partialStudents } = data;
 
   const badgeFor = (n, kind) => {
@@ -130,12 +175,22 @@ function renderDashboard(data, stats) {
         <h1>Tableau de bord</h1>
         <p class="subtitle">Suivi des paiements — SLAH Academy</p>
       </div>
-      <div class="dash-actions">
-        <a class="btn btn-ghost" href="calendar.html" target="_blank" rel="noopener">${icon('calendar-days', { size: 15 })} Calendrier</a>
-        <span class="year-wrap">
-          <button type="button" class="btn btn-ghost" id="yearPill" aria-expanded="false" aria-controls="yearMenu" aria-haspopup="true">${icon('graduation-cap', { size: 15 })} ${esc(ANNEE)} ${icon('chevron-down', { size: 13 })}</button>
-          <div class="year-menu" id="yearMenu" hidden></div>
-        </span>
+      <div class="dash-tools">
+        <div class="dash-clock">
+          <time class="dash-clock-time" id="dashClockTime" datetime="${clock.datetime}">${clock.time}</time>
+          <span class="dash-clock-rule" aria-hidden="true"></span>
+          <span class="dash-clock-date">
+            <span class="dash-clock-weekday" id="dashClockWeekday">${esc(clock.weekday)}</span>
+            <time class="dash-clock-day" id="dashClockDate" datetime="${clock.isoDate}">${esc(clock.date)}</time>
+          </span>
+        </div>
+        <div class="dash-actions">
+          <a class="btn btn-ghost" href="calendar.html" target="_blank" rel="noopener">${icon('calendar-days', { size: 15 })} Calendrier</a>
+          <span class="year-wrap">
+            <button type="button" class="btn btn-ghost" id="yearPill" aria-expanded="false" aria-controls="yearMenu" aria-haspopup="true">${icon('graduation-cap', { size: 15 })} ${esc(ANNEE)} ${icon('chevron-down', { size: 13 })}</button>
+            <div class="year-menu" id="yearMenu" hidden></div>
+          </span>
+        </div>
       </div>
     </header>
 
@@ -186,6 +241,8 @@ function renderDashboard(data, stats) {
       <div class="table-card-title">${icon('wallet', { size: 15 })} Paiements partiels<span class="${badgeFor(partialStudents.length, 'partial')}">${partialStudents.length}</span></div>
       ${buildAlertTable(partialStudents, 'partial')}
     </section>`;
+
+  startDashClock();
 
   const retards = main.querySelectorAll('.dashboard-table tbody tr');
   retards.forEach((row) => {
