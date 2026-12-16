@@ -7,7 +7,11 @@
   <meta name="description" content="SLAH Academy — calendrier des séances hebdomadaires.">
   <meta name="theme-color" content="#FBF9F2">
   <script src="js/theme-boot.js?v=23"></script>
-  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=22">
+  <link rel="icon" type="image/svg+xml" href="favicon.svg?v=23">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png?v=23">
+  <link rel="icon" href="favicon.ico?v=23">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png?v=23">
+  <link rel="manifest" href="site.webmanifest?v=23">
   <link href="https://cdn.jsdelivr.net/npm/fullcalendar@5.10.1/main.min.css" rel="stylesheet" integrity="sha384-XAwSl+dWXwrKgck7ghRqZWt5qm45ebgphyS/SxBg8+vJZOoC7D6cMEHRbECjcxyM" crossorigin="anonymous" />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500..700&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
@@ -315,7 +319,15 @@
       box-shadow: 0 0 0 2px var(--surface), 0 0 0 4px var(--ink-1);
     }
     .editor-error { font-size: 12px; color: var(--coral); }
-    .editor-actions { display: flex; gap: 10px; align-items: center; }
+    /* 3 colonnes : Annuler à gauche · Supprimer centré · Enregistrer à droite.
+       Colonnes explicites : quand Supprimer est masqué (nouvelle séance),
+       Annuler reste à gauche et Enregistrer à droite. */
+    .editor-actions {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      align-items: center;
+      gap: 10px;
+    }
     .editor-actions button {
       border: none;
       font-weight: 600;
@@ -323,6 +335,8 @@
                   transform 160ms var(--ease-out);
     }
     #editorSave {
+      grid-column: 3;
+      justify-self: end;
       background: var(--accent);
       color: #fff;
       border-radius: var(--radius-full);
@@ -333,27 +347,38 @@
     #editorSave:hover { background: var(--accent-hover); transform: translateY(-1px); }
     #editorSave:disabled { opacity: 0.55; cursor: not-allowed; }
     #editorDelete {
-      width: 36px;
-      height: 36px;
+      grid-column: 2;
+      justify-self: center;
       border-radius: var(--radius-full);
       background: var(--coral-soft);
       color: var(--coral);
-      font-size: 14px;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
+      font-size: 13px;
+      padding: 10px 20px;
+      box-shadow: var(--shadow-sm);
     }
     #editorDelete:hover { background: var(--coral); color: #fff; }
     #editorCancel {
+      grid-column: 1;
+      justify-self: start;
       background: transparent;
       border: 1px solid var(--border-mid);
       border-radius: var(--radius-full);
       padding: 10px 20px;
       font-size: 13px;
       color: var(--ink-2);
-      margin-left: auto;
     }
     #editorCancel:hover { background: var(--surface-sunken); color: var(--ink-1); }
+
+    /* Écrans étroits : le panneau fait min(400px, 100vw - 32px), donc la rangée
+       d'actions n'a plus assez de place pour 3 boutons à taille nominale.
+       Deux paliers de réduction, testés de 1440px à 320px. */
+    @media (max-width: 400px) {
+      #editorSave, #editorDelete, #editorCancel { padding: 9px 13px; font-size: 12px; }
+    }
+    @media (max-width: 341px) {
+      .editor-actions { gap: 6px; }
+      #editorSave, #editorDelete, #editorCancel { padding: 8px 9px; font-size: 11.5px; }
+    }
 
     /* Toast */
     .toast {
@@ -496,9 +521,9 @@
     <div class="palette" id="palette" role="group" aria-labelledby="paletteLabel"></div>
     <div class="editor-error" id="editorError" role="alert" hidden></div>
     <div class="editor-actions">
-      <button type="button" id="editorSave">Enregistrer</button>
-      <button type="button" id="editorDelete" hidden>Supprimer</button>
       <button type="button" id="editorCancel">Annuler</button>
+      <button type="button" id="editorDelete" hidden>Supprimer</button>
+      <button type="button" id="editorSave">Enregistrer</button>
     </div>
   </div>
 
