@@ -2990,3 +2990,258 @@ tr:focus-within .col-actions .drag-handle {
     grid-template-columns: 1fr;
   }
 }
+
+/* ============================================================
+   Pages légales (legal.html) — « Informations légales »
+   FR / EN côte à côte · réutilise les jetons du design system
+   ============================================================ */
+.legal-body {
+  min-height: 100vh;
+  background: var(--bg);
+  color: var(--ink-1);
+  font-family: var(--font-body);
+  font-size: 14px;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+}
+
+.legal-top {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap;
+  padding: 14px clamp(18px, 4vw, 40px);
+  background: var(--scrim);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--border);
+}
+
+.legal-brand {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  text-decoration: none;
+  color: var(--ink-1);
+  font-family: var(--font-display);
+  font-size: 19px;
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  line-height: 1.05;
+}
+
+.legal-brand:hover {
+  color: var(--accent-hover);
+}
+
+.legal-back {
+  font-size: 12.5px;
+  white-space: nowrap;
+}
+
+.legal-main {
+  max-width: 1120px;
+  margin: 0 auto;
+  padding: clamp(28px, 5vw, 56px) clamp(18px, 4vw, 40px) 72px;
+}
+
+.legal-main:focus {
+  outline: none;
+}
+
+.legal-kicker {
+  font-size: 10.5px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--ink-3);
+  margin-bottom: 12px;
+}
+
+.legal-title {
+  font-family: var(--font-display);
+  font-size: clamp(30px, 5vw, 46px);
+  font-weight: 600;
+  letter-spacing: -0.025em;
+  line-height: 1.08;
+  color: var(--ink-1);
+}
+
+.legal-title-alt {
+  display: block;
+  font-size: 0.5em;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  color: var(--ink-3);
+  margin-top: 8px;
+}
+
+.legal-updated {
+  font-size: 12px;
+  color: var(--ink-3);
+  margin-top: 14px;
+}
+
+.legal-lede {
+  max-width: 68ch;
+  color: var(--ink-2);
+  margin-top: 14px;
+  font-size: 14.5px;
+}
+
+.legal-doc {
+  margin-top: clamp(34px, 6vw, 56px);
+  padding-top: clamp(24px, 4vw, 34px);
+  border-top: 1px solid var(--border-mid);
+}
+
+.legal-doc-head h2 {
+  font-family: var(--font-display);
+  font-size: clamp(21px, 3vw, 27px);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+  color: var(--ink-1);
+}
+
+.doc-alt {
+  display: block;
+  font-size: 0.6em;
+  font-weight: 500;
+  color: var(--ink-3);
+  margin-top: 5px;
+}
+
+/* --- Deux colonnes : FR | EN --- */
+.lang-pair {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: clamp(24px, 4vw, 44px);
+  margin-top: 24px;
+  align-items: start;
+}
+
+.lang-col {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-lg);
+  padding: clamp(20px, 3vw, 28px);
+  box-shadow: var(--shadow-xs);
+  min-width: 0;
+}
+
+.lang-tag {
+  display: inline-block;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+  border-radius: var(--radius-full);
+  padding: 4px 11px;
+  margin-bottom: 18px;
+}
+
+.lang-col h3 {
+  font-family: var(--font-display);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--ink-1);
+  margin-top: 22px;
+  margin-bottom: 7px;
+  line-height: 1.3;
+}
+
+.lang-col h3:first-of-type {
+  margin-top: 0;
+}
+
+.lang-col p {
+  color: var(--ink-2);
+  font-size: 13.5px;
+}
+
+.lang-col p + p {
+  margin-top: 9px;
+}
+
+.lang-col ul {
+  margin-top: 8px;
+  padding-left: 18px;
+}
+
+.lang-col li {
+  color: var(--ink-2);
+  font-size: 13.5px;
+  margin-top: 5px;
+}
+
+.lang-col li strong {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+
+.lang-col strong {
+  color: var(--ink-1);
+  font-weight: 600;
+}
+
+.lang-col em {
+  color: var(--ink-1);
+}
+
+.legal-foot {
+  margin-top: clamp(34px, 6vw, 54px);
+  padding-top: 20px;
+  border-top: 1px solid var(--border);
+  font-size: 12px;
+  color: var(--ink-3);
+}
+
+.legal-foot a {
+  color: var(--accent-hover);
+}
+
+.legal-foot a:hover {
+  text-decoration: underline;
+}
+
+/* --- Lien depuis la page de connexion --- */
+.login-legal a {
+  color: var(--accent-hover);
+  font-weight: 500;
+}
+
+.login-legal a:hover {
+  text-decoration: underline;
+}
+
+/* --- Lien depuis la barre latérale de l'application --- */
+.sidebar-legal {
+  display: block;
+  margin-top: 10px;
+  font-size: 11px;
+  color: var(--ink-3);
+  text-decoration: none;
+}
+
+.sidebar-legal:hover {
+  color: var(--accent-hover);
+  text-decoration: underline;
+}
+
+.sidebar.collapsed .sidebar-legal {
+  display: none;
+}
+
+/* --- Adaptatif --- */
+@media (max-width: 880px) {
+  .lang-pair {
+    grid-template-columns: 1fr;
+  }
+}
