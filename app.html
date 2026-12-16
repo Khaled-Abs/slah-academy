@@ -6,8 +6,8 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>SLAH Academy — Suivi des paiements</title>
   <meta name="theme-color" content="#FBF9F2">
-  <script>try{if(localStorage.getItem('slah_theme')==='dark'){document.documentElement.classList.add('dark-mode');var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content='#121820'}}catch(e){}</script>
-  <script>try{if(localStorage.getItem('slah_nav_pinned')!=='0')document.documentElement.classList.add('nav-pinned')}catch(e){}</script>
+  <script src="js/theme-boot.js?v=23"></script>
+  <script src="js/nav-boot.js?v=23"></script>
   <meta name="description" content="SLAH Academy — suivi des paiements mensuels des élèves.">
   <link rel="icon" type="image/svg+xml" href="favicon.svg?v=22">
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -69,64 +69,6 @@
     <main class="main" id="mainContent" tabindex="-1"></main>
   </div>
 
-  <script>
-    (function () {
-      const btn = document.getElementById('themeToggle');
-      if (!btn) return;
-      const MOON = icon('moon', { size: 15, strokeWidth: 2 });
-      const SUN = icon('sun', { size: 15, strokeWidth: 2 });
-      const isDark = () => document.documentElement.classList.contains('dark-mode');
-      const paint = () => {
-        btn.innerHTML = isDark() ? SUN : MOON;
-        btn.title = isDark() ? 'Mode clair' : 'Mode sombre';
-      };
-      paint();
-      btn.addEventListener('click', () => {
-        const dark = document.documentElement.classList.toggle('dark-mode');
-        try { localStorage.setItem('slah_theme', dark ? 'dark' : 'light'); } catch (e) {}
-        const meta = document.querySelector('meta[name="theme-color"]');
-        if (meta) meta.content = dark ? '#121820' : '#FBF9F2';
-        paint();
-      });
-    })();
-
-    (function () {
-      const sidebar = document.getElementById('sidebar');
-      const btn = document.getElementById('sidebarCollapseBtn');
-      if (!sidebar || !btn) return;
-      const collapse = () => sidebar.classList.add('collapsed');
-      const expand = () => sidebar.classList.remove('collapsed');
-      let collapsed = localStorage.getItem('slah_sidebar_collapsed') === '1';
-      const paint = () => {
-        btn.setAttribute('aria-expanded', String(!collapsed));
-        btn.setAttribute('aria-label', collapsed ? 'Développer la barre latérale' : 'Réduire la barre latérale');
-        btn.title = collapsed ? 'Développer la barre latérale' : 'Réduire la barre latérale';
-        btn.innerHTML = icon(collapsed ? 'chevron-right' : 'chevron-left', { size: 16, strokeWidth: 2 });
-      };
-      if (collapsed) collapse();
-      paint();
-      btn.addEventListener('click', () => {
-        collapsed = !collapsed;
-        if (collapsed) collapse(); else expand();
-        try { localStorage.setItem('slah_sidebar_collapsed', collapsed ? '1' : '0'); } catch (e) {}
-        paint();
-      });
-    })();
-
-    // Icônes statiques Lucide (les autres sont rendues par render.js/app.js)
-    (function () {
-      if (typeof icon !== 'function') return;
-      const paint = (selector, name, size, strokeWidth) => {
-        const el = document.querySelector(selector);
-        if (el) el.innerHTML = icon(name, { size, strokeWidth });
-      };
-      paint('#navToggle', 'menu', 20, 2);
-      paint('.rail-item[data-rail-view="dashboard"]', 'layout-dashboard', 18);
-      paint('.rail-item[data-rail-view="corbeille"]', 'trash-2', 18);
-      paint('#railExpandHint', 'chevron-right', 18, 2);
-      paint('#navPinBtn', 'chevron-left', 16, 2);
-      paint('.btn-logout-icon', 'log-out', 15, 2);
-    })();
-  </script>
+  <script src="js/app-page.js?v=23"></script>
 </body>
 </html>

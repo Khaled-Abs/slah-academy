@@ -1,0 +1,1 @@
+try{if(localStorage.getItem('slah_theme')==='dark'){document.documentElement.classList.add('dark-mode');var tm=document.querySelector('meta[name="theme-color"]');if(tm)tm.content='#121820'}}catch(e){}

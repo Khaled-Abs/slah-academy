@@ -1,0 +1,1 @@
+try{if(localStorage.getItem('slah_nav_pinned')!=='0')document.documentElement.classList.add('nav-pinned')}catch(e){}
