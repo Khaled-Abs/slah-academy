@@ -3,3 +3,6 @@ config.local.js
 .env.local
 node_modules/
 _SHARE_ALL.txt
+
+# Local preview harness — load it locally, never commit or deploy it
+__preview.html
